@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seongmin Jang (장성민)</title>
+  <meta name="description" content="장성민(연세대학교 소프트웨어학부) — AI 시스템, 법령 RAG 평가, EEG BCI, 의료 데이터 분석.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">Seongmin Jang</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#honors" data-ko="수상·교육" data-en="Honors">수상·교육</a>
+        <a href="#projects" data-ko="프로젝트" data-en="Projects">프로젝트</a>
+        <a href="#research" data-ko="관심 분야" data-en="Research">관심 분야</a>
+        <a href="#writing" data-ko="글" data-en="Writing">글</a>
+        <a href="#cv" data-ko="CV" data-en="CV">CV</a>
+      </nav>
+      <div class="header-controls">
+        <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch to English">EN</button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="container">
+        <h1>
+          <span data-ko="장성민" data-en="Seongmin Jang">장성민</span>
+          <span class="hero-name-sub" data-ko="Seongmin Jang" data-en="장성민">Seongmin Jang</span>
+        </h1>
+        <p class="hero-affiliation" data-ko="연세대학교 소프트웨어학부" data-en="Department of Software, Yonsei University">
+          연세대학교 소프트웨어학부
+        </p>
+        <p class="hero-lead" data-ko="법령 RAG 평가, 뇌파(EEG) 기반 제어, 의료 데이터(OMOP-CDM · PHR) 분석을 해오고 있습니다. 기능 설명보다 직접 만든 평가셋과 실험 수치로 남기는 편입니다." data-en="I work on legal RAG evaluation, motor imagery EEG control, and clinical/PHR data analysis (OMOP-CDM). I prefer backing up every design choice with benchmarks and reproducible experiments.">
+          법령 RAG 평가, 뇌파(EEG) 기반 제어, 의료 데이터(OMOP-CDM · PHR) 분석을 해오고 있습니다. 기능 설명보다 직접 만든 평가셋과 실험 수치로 남기는 편입니다.
+        </p>
+        <div class="hero-links">
+          <a href="https://github.com/jsm0976" target="_blank" rel="noopener">GitHub</a>
+          <span class="link-sep" aria-hidden="true">/</span>
+          <a href="mailto:jsm0976@yonsei.ac.kr">jsm0976@yonsei.ac.kr</a>
+          <button class="link-btn" type="button" data-copy-email data-ko="(복사)" data-en="(copy)">(복사)</button>
+          <span class="link-sep" aria-hidden="true">/</span>
+          <a href="posts/fact-law.html" data-ko="Fact Law 회고" data-en="Fact Law Log">Fact Law 회고</a>
+          <span class="link-sep" aria-hidden="true">/</span>
+          <button class="link-btn" type="button" data-print-cv data-ko="CV 인쇄·PDF" data-en="Print CV">CV 인쇄·PDF</button>
+        </div>
+
+        <div class="hero-facts" aria-label="Selected highlights">
+          <div class="fact-item">
+            <span class="fact-value">2nd Place</span>
+            <span class="fact-label" data-ko="2026 AI-라운드업 최우수상 (한국산업기술진흥원장상)" data-en="2026 AI-Roundup (KIAT President's Award)">2026 AI-라운드업 최우수상 (한국산업기술진흥원장상)</span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-value">2,500q</span>
+            <span class="fact-label" data-ko="Fact Law 평가셋 직접 설계·감사 (1k + 1k + 500)" data-en="Fact Law benchmark suite authored &amp; audited">Fact Law 평가셋 직접 설계·감사 (1k + 1k + 500)</span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-value">0 FP / 2,591q</span>
+            <span class="fact-label" data-ko="자치구 조례 오탐 제로 가드 검증 결과" data-en="District-ordinance guard false refusal rate">자치구 조례 오탐 제로 가드 검증 결과</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Honors -->
+    <section id="honors">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-ko="수상 및 교육" data-en="Honors &amp; Programs">수상 및 교육</h2>
+        </div>
+
+        <div class="line-list">
+          <article class="line-row">
+            <div class="row-date">2026.11</div>
+            <div>
+              <h3 class="row-title" data-ko="2026 AI-라운드업 최우수상 (2등 · 한국산업기술진흥원장상)" data-en="2026 AI-Roundup — 2nd Place (KIAT President's Award)">
+                2026 AI-라운드업 최우수상 (2등 · 한국산업기술진흥원장상)
+              </h3>
+              <p class="row-meta" data-ko="Upstage 연계 경진대회 · 연세대학교 Fact Law 팀. 서울시 조례 6종 근거 기반 RAG Q&amp;A 구현 — 2,500문항 평가셋 구축 및 V2.3→V2.4 정확도·안정성 엔진 담당." data-en="Upstage-partnered competition, Yonsei Fact Law team. Citation-grounded Seoul ordinance RAG Q&amp;A — authored the 2,500-question evaluation suite and RAG accuracy/resilience engine (V2.3→V2.4).">
+                Upstage 연계 경진대회 · 연세대학교 Fact Law 팀. 서울시 조례 6종 근거 기반 RAG Q&amp;A 구현 — 2,500문항 평가셋 구축 및 V2.3→V2.4 정확도·안정성 엔진 담당.
+              </p>
+            </div>
+            <span class="row-tag accent" data-ko="최우수상" data-en="2nd Place">최우수상</span>
+          </article>
+
+          <article class="line-row">
+            <div class="row-date">2026.07</div>
+            <div>
+              <h3 class="row-title" data-ko="2026 AI 부트캠프 이수 및 장학금 수령" data-en="2026 AI Bootcamp &amp; Scholarship">
+                2026 AI 부트캠프 이수 및 장학금 수령
+              </h3>
+              <p class="row-meta" data-ko="AI 빅데이터 분석(SAS · Python DTW), CDM활용의학논문작성(OMOP-CDM · FeederNet ATLAS), PHR분석실무(합성 PHR 예측 모델링) 3개 트랙 이수." data-en="Completed three tracks: AI Big Data Analytics (SAS/Python DTW), Medical Research with OMOP-CDM (FeederNet ATLAS), and PHR Analytics Practice.">
+                AI 빅데이터 분석(SAS · Python DTW), CDM활용의학논문작성(OMOP-CDM · FeederNet ATLAS), PHR분석실무(합성 PHR 예측 모델링) 3개 트랙 이수.
+              </p>
+            </div>
+            <span class="row-tag" data-ko="장학금" data-en="Scholarship">장학금</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-ko="프로젝트" data-en="Projects">프로젝트</h2>
+          <div class="filter-bar" role="tablist" aria-label="Filter projects">
+            <button class="filter-btn active" type="button" role="tab" aria-selected="true" data-filter="all" data-ko="전체" data-en="All">전체</button>
+            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="rag" data-ko="AI · RAG" data-en="AI · RAG">AI · RAG</button>
+            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="bci" data-ko="BCI · ML" data-en="BCI · ML">BCI · ML</button>
+            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="app" data-ko="서비스 · 앱" data-en="App">서비스 · 앱</button>
+          </div>
+        </div>
+
+        <!-- Fact Law -->
+        <article class="project-flagship" data-category="rag">
+          <div class="project-top">
+            <div>
+              <h3 class="project-title">Fact Law — <span data-ko="서울특별시 조례 RAG Q&amp;A" data-en="Seoul Ordinance RAG Q&amp;A">서울특별시 조례 RAG Q&amp;A</span></h3>
+              <p class="project-subtitle" data-ko="2026 AI-라운드업 최우수상 (2등) · 팀 내 기여 2위 (14커밋)" data-en="2nd Place, 2026 AI-Roundup · 14 commits (jsm0976)">2026 AI-라운드업 최우수상 (2등) · 팀 내 기여 2위 (14커밋)</p>
+            </div>
+            <span class="project-status">2026.11</span>
+          </div>
+
+          <div class="arch-line" aria-label="Fact Law pipeline">
+            <span>Law API (6)</span><span class="sep">→</span><span>Document Parse (831 chunks)</span><span class="sep">→</span><span>Rewrite / HyDE</span><span class="sep">→</span><span>RRF + 2-hop / Rev-Ref</span><span class="sep">→</span><span>Solar Pro4 + Cond. Repair</span>
+          </div>
+
+          <div class="project-flagship-grid">
+            <div>
+              <ul class="bullet-list">
+                <li data-ko="2,500문항 평가셋(TestSet 1·2·3) 직접 설계·구축. TestSet 3 오답 29건을 원문과 대조해 정답 키 오류 5건을 잡아냄." data-en="Built a 2,500-question benchmark (TestSet 1/2/3) and audited 29 TS3 mismatches against source ordinances, catching 5 key errors.">
+                  2,500문항 평가셋(TestSet 1·2·3) 직접 설계·구축. TestSet 3 오답 29건을 원문과 대조해 정답 키 오류 5건을 잡아냄.
+                </li>
+                <li data-ko="채점 규칙에 맞춘 상한 제한 형제 항 인용(CITE_SIBLING_REFS=1, MAX_CITATIONS=3) 및 JSON Schema enum으로 링크·시행일 환각 차단." data-en="Aligned citations to scoring rules (CITE_SIBLING_REFS=1, MAX_CITATIONS=3) and locked links/dates via JSON Schema enum + code injection.">
+                  채점 규칙에 맞춘 상한 제한 형제 항 인용(CITE_SIBLING_REFS=1, MAX_CITATIONS=3) 및 JSON Schema enum으로 링크·시행일 환각 차단.
+                </li>
+                <li data-ko="2-hop 참조·별표 양방향 링크·역참조(rev-ref) 그래프로 다중 조항 결합 및 위임·준용 처리 보강 (V2.4 TS3 Recall 98.57%)." data-en="Added 2-hop links, annex↔body links, and a reverse-reference graph for multi-clause/delegation queries (V2.4 TS3 Recall 98.57%).">
+                  2-hop 참조·별표 양방향 링크·역참조(rev-ref) 그래프로 다중 조항 결합 및 위임·준용 처리 보강 (V2.4 TS3 Recall 98.57%).
+                </li>
+                <li data-ko="A/B 테스트로 ANSWER_REASONING(150q), AUTO_REASONING(500q), USE_ANSWER_FRAMES(148q), CONSISTENCY_N(626q)을 모두 보수적으로 덜어냄." data-en="Pruned complexity via A/B tests: disabled ANSWER_REASONING (150q), AUTO_REASONING (500q), USE_ANSWER_FRAMES (148q), and kept CONSISTENCY_N=1 (626q).">
+                  A/B 테스트로 ANSWER_REASONING(150q), AUTO_REASONING(500q), USE_ANSWER_FRAMES(148q), CONSISTENCY_N(626q)을 모두 보수적으로 덜어냄.
+                </li>
+              </ul>
+              <p class="meta-line">Python · FastAPI · Solar Pro4 · Solar Embedding 2 · Document Parse · 2-gram BM25 · RRF</p>
+              <div class="project-links">
+                <a href="posts/fact-law.html" data-ko="회고 글 읽기" data-en="Read Write-up">회고 글 읽기</a>
+                <a href="https://github.com/hwcho1120/AI-Q-A" target="_blank" rel="noopener">GitHub (hwcho1120/AI-Q-A)</a>
+              </div>
+            </div>
+
+            <div class="metric-panel">
+              <div class="metric-panel-head">
+                <span class="metric-panel-title" data-ko="평가 결과 (2,500문항)" data-en="Benchmarks (2,500q)">평가 결과 (2,500문항)</span>
+                <div class="mini-toggle" role="tablist" aria-label="Fact Law metric view">
+                  <button type="button" role="tab" aria-selected="true" class="active" data-fl-tab="citation" data-ko="인용" data-en="Citation">인용</button>
+                  <button type="button" role="tab" aria-selected="false" data-fl-tab="accuracy" data-ko="정답·방어" data-en="Acc">정답·방어</button>
+                  <button type="button" role="tab" aria-selected="false" data-fl-tab="bottlenecks" data-ko="병목" data-en="Bottlenecks">병목</button>
+                </div>
+              </div>
+              <div id="factlaw-bars" class="bar-chart"></div>
+              <p id="factlaw-chart-note" class="chart-note"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- MI-Wheelchair-Control -->
+        <article class="project-flagship" data-category="bci">
+          <div class="project-top">
+            <div>
+              <h3 class="project-title">MI-Wheelchair-Control — <span data-ko="EEG 기반 가상 휠체어 제어" data-en="Motor Imagery EEG Wheelchair">EEG 기반 가상 휠체어 제어</span></h3>
+              <p class="project-subtitle" data-ko="PhysioNet 160Hz EEG → 실시간 추론 → Unity 3D · PR #2 (EEG-TCNet 구현)" data-en="PhysioNet 160Hz EEG → online inference → Unity 3D · PR #2 (EEG-TCNet)">PhysioNet 160Hz EEG → 실시간 추론 → Unity 3D · PR #2 (EEG-TCNet 구현)</p>
+            </div>
+            <span class="project-status" data-ko="PR #4 진행 중" data-en="PR #4 Open">PR #4 진행 중</span>
+          </div>
+
+          <div class="project-flagship-grid">
+            <div>
+              <ul class="bullet-list">
+                <li data-ko="본인 기여 (PR #2): CausalConv1d와 확장 합성곱(dilation=1, 2) TCNBlock 기반 EEG-TCNet(5,794 파라미터) PyTorch 구현·병합." data-en="My contribution (PR #2): Implemented lightweight EEG-TCNet (5,794 params) in PyTorch with CausalConv1d and dilated TCNBlocks.">
+                  본인 기여 (PR #2): CausalConv1d와 확장 합성곱(dilation=1, 2) TCNBlock 기반 EEG-TCNet(5,794 파라미터) PyTorch 구현·병합.
+                </li>
+                <li data-ko="16명 held-out 피험자(3,931 윈도우) 비교 결과 Test Acc 57.85%(2위, val macro-F1 0.6698)." data-en="Across 16 held-out subjects (3,931 windows), EEG-TCNet placed 2nd at 57.85% test accuracy (val macro-F1 0.6698).">
+                  16명 held-out 피험자(3,931 윈도우) 비교 결과 Test Acc 57.85%(2위, val macro-F1 0.6698).
+                </li>
+                <li data-ko="다음 단계: 열린 PR #4의 Unity 캐시 파일 정리·병합, Rest 오명령률(5.01% vs ShallowConvNet 2.31%) 개선 및 데모 녹화." data-en="Next: clean up &amp; merge Unity PR #4, reduce Rest false-command rate (5.01% vs. 2.31%), and record end-to-end demo.">
+                  다음 단계: 열린 PR #4의 Unity 캐시 파일 정리·병합, Rest 오명령률(5.01% vs ShallowConvNet 2.31%) 개선 및 데모 녹화.
+                </li>
+              </ul>
+              <p class="meta-line">PyTorch · EEG-TCNet · CSP+LDA · PhysioNet 160Hz · Unity 6.3 LTS · MIT</p>
+              <div class="project-links">
+                <a href="https://github.com/itsjiyunbro/MI-Wheelchair-Control" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://github.com/itsjiyunbro/MI-Wheelchair-Control/pull/2" target="_blank" rel="noopener">PR #2 (EEG-TCNet)</a>
+              </div>
+            </div>
+
+            <div class="metric-panel">
+              <div class="metric-panel-head">
+                <span class="metric-panel-title" data-ko="EEG 모델 비교" data-en="EEG Model Comparison">EEG 모델 비교</span>
+                <div class="mini-toggle" role="tablist" aria-label="EEG metric view">
+                  <button type="button" role="tab" aria-selected="true" class="active" data-eeg-tab="acc">Test Acc</button>
+                  <button type="button" role="tab" aria-selected="false" data-eeg-tab="rest" data-ko="Rest 오명령률" data-en="Rest FP">Rest 오명령률</button>
+                </div>
+              </div>
+              <div id="eeg-bars" class="bar-chart"></div>
+              <p id="eeg-chart-note" class="chart-note"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Secondary Projects -->
+        <div class="subprojects-grid">
+          <article class="subproject-item" data-category="app rag">
+            <div class="subproject-head">
+              <h3 data-ko="동행케어 (CareMatch × PHR)" data-en="Donghaeng Care (CareMatch × PHR)">동행케어 (CareMatch × PHR)</h3>
+              <span class="row-date">2026</span>
+            </div>
+            <p data-ko="병원 동행 매칭 백엔드(Spring/Gradle · SQL)와 합성 PHR 예측 웹앱(bp_model.py, model.py) 프로토타입. 핵심 MVP(STT→PHR, 이력 기반 추천, GPS 재추천, OCR·DUR) 중 1~2개로 좁혀 통합 예정." data-en="Hospital companion backend (Spring/Gradle, SQL) paired with a synthetic PHR prediction prototype. Consolidating into a focused MVP.">
+              병원 동행 매칭 백엔드(Spring/Gradle · SQL)와 합성 PHR 예측 웹앱(bp_model.py, model.py) 프로토타입. 핵심 MVP(STT→PHR, 이력 기반 추천, GPS 재추천, OCR·DUR) 중 1~2개로 좁혀 통합 예정.
+            </p>
+            <p class="meta-line">Spring/Gradle · SQL · Python · PHR Modeling</p>
+          </article>
+
+          <article class="subproject-item" data-category="bci app">
+            <div class="subproject-head">
+              <h3>Signalize</h3>
+              <span class="row-date">2025</span>
+            </div>
+            <p data-ko="신호및시스템 팀 프로젝트(6조). AI 모델·백엔드·프론트로 구성된 오디오/음성 소스 분리 웹. 실행 환경 정리 및 리빌드 검토 중." data-en="Signals &amp; Systems team project (Group 6). Audio/speech source separation web app split across model, backend, and frontend.">
+              신호및시스템 팀 프로젝트(6조). AI 모델·백엔드·프론트로 구성된 오디오/음성 소스 분리 웹. 실행 환경 정리 및 리빌드 검토 중.
+            </p>
+            <p class="meta-line">Audio ML · Backend · Frontend</p>
+          </article>
+
+          <article class="subproject-item" data-category="app">
+            <div class="subproject-head">
+              <h3>Siksa_Nator</h3>
+              <span class="row-date">2026</span>
+            </div>
+            <p data-ko="모바일프로그래밍 Android/Kotlin 식사 메뉴 추천 앱. APK 빌드와 시연 영상까지 마쳤고, 이미지·메뉴 편집·추천 이유·예외 처리 등 개선 항목 반영 예정." data-en="Android/Kotlin meal recommendation app (APK &amp; demo complete). Backlogged polish: food images, editing, explanations, back-navigation guard.">
+              모바일프로그래밍 Android/Kotlin 식사 메뉴 추천 앱. APK 빌드와 시연 영상까지 마쳤고, 이미지·메뉴 편집·추천 이유·예외 처리 등 개선 항목 반영 예정.
+            </p>
+            <p class="meta-line">Kotlin · Android</p>
+          </article>
+
+          <article class="subproject-item" data-category="bci">
+            <div class="subproject-head">
+              <h3 data-ko="의료비 시계열 DTW 분석" data-en="DTW Medical Cost Analysis">의료비 시계열 DTW 분석</h3>
+              <span class="row-date">2026.07</span>
+            </div>
+            <p data-ko="AI 부트캠프 'AI 빅데이터 분석' 팀 프로젝트. SAS 전처리 + Python DTW 시계열 분석. 데이터 비식별·저작권 확인 후 코드와 요약만 선별 공개 예정." data-en="AI Bootcamp team analytics project (SAS preprocessing + Python DTW). Code/summary to be curated after license check.">
+              AI 부트캠프 'AI 빅데이터 분석' 팀 프로젝트. SAS 전처리 + Python DTW 시계열 분석. 데이터 비식별·저작권 확인 후 코드와 요약만 선별 공개 예정.
+            </p>
+            <p class="meta-line">SAS · Python · DTW</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research -->
+    <section id="research">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-ko="관심 분야 및 탐구" data-en="Research Interests">관심 분야 및 탐구</h2>
+        </div>
+
+        <div class="research-grid">
+          <div class="research-col">
+            <span class="row-date" data-ko="포스터 확장 검토" data-en="Poster Candidate">포스터 확장 검토</span>
+            <h3 data-ko="OMOP-CDM 임상 코호트" data-en="OMOP-CDM Cohorts">OMOP-CDM 임상 코호트</h3>
+            <p data-ko="FeederNet ATLAS 기반 IHD–불안장애 의료이용, 불면증–당뇨병전단계 분석 초안. 보고서 검토 후 1개 주제를 골라 학회 포스터 등으로 확장 검토 중." data-en="FeederNet ATLAS cohort drafts (IHD–anxiety utilization; insomnia–prediabetes/T2D). Evaluating one topic for poster extension.">
+              FeederNet ATLAS 기반 IHD–불안장애 의료이용, 불면증–당뇨병전단계 분석 초안. 보고서 검토 후 1개 주제를 골라 학회 포스터 등으로 확장 검토 중.
+            </p>
+          </div>
+          <div class="research-col">
+            <span class="row-date" data-ko="진행 중" data-en="Active">진행 중</span>
+            <h3 data-ko="신뢰 가능한 RAG 평가" data-en="Verifiable RAG Evaluation">신뢰 가능한 RAG 평가</h3>
+            <p data-ko="법령·의료처럼 오답 비용이 큰 도메인에서 근거 인용 정밀도, 역참조 그래프, 오탐 제로 가드, A/B 테스트 기반 경량화를 다룹니다." data-en="Citation precision, reverse-reference graphs, zero-FP guards, and A/B-driven simplification in high-stakes domains.">
+              법령·의료처럼 오답 비용이 큰 도메인에서 근거 인용 정밀도, 역참조 그래프, 오탐 제로 가드, A/B 테스트 기반 경량화를 다룹니다.
+            </p>
+          </div>
+          <div class="research-col">
+            <span class="row-date" data-ko="실험 기반" data-en="Experimental">실험 기반</span>
+            <h3 data-ko="EEG 일반화 · 오명령 억제" data-en="EEG Generalization">EEG 일반화 · 오명령 억제</h3>
+            <p data-ko="Subject-wise 평가 환경에서 경량 TCN 모델의 정확도와 Rest 구간 오명령률 사이의 안전 트레이드오프를 살펴봅니다." data-en="Cross-subject accuracy vs. Rest false-command rate tradeoffs in lightweight TCN models.">
+              Subject-wise 평가 환경에서 경량 TCN 모델의 정확도와 Rest 구간 오명령률 사이의 안전 트레이드오프를 살펴봅니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Writing -->
+    <section id="writing">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-ko="글" data-en="Writing">글</h2>
+        </div>
+
+        <div class="line-list">
+          <a class="line-row" href="posts/fact-law.html">
+            <div class="row-date">2026-12-21</div>
+            <div>
+              <h3 class="row-title" data-ko="“그럴듯한 답”이 아니라 “틀리지 않는 법령 RAG” 만들기 — Fact Law 회고" data-en="Building Verifiable Legal RAG: Lessons from 2,500 Evaluations (Fact Law)">
+                “그럴듯한 답”이 아니라 “틀리지 않는 법령 RAG” 만들기 — Fact Law 회고
+              </h3>
+              <p class="row-meta" data-ko="2,500문항 평가셋 설계, 정답 키 오류 감사, 역참조 그래프, 2,591q 0 FP 가드, A/B 테스트로 기능을 덜어낸 기록." data-en="Benchmark design, answer-key auditing, reverse-reference graphs, zero-FP guard, and pruning complexity via A/B tests.">
+                2,500문항 평가셋 설계, 정답 키 오류 감사, 역참조 그래프, 2,591q 0 FP 가드, A/B 테스트로 기능을 덜어낸 기록.
+              </p>
+            </div>
+            <span class="row-tag accent" data-ko="읽기" data-en="Read">읽기</span>
+          </a>
+
+          <div class="line-row upcoming">
+            <div class="row-date">예정</div>
+            <div>
+              <h3 class="row-title" data-ko="EEG-TCNet 구현기와 Rest 오명령률 트레이드오프" data-en="Implementing EEG-TCNet &amp; Rest False-Command Tradeoffs">
+                EEG-TCNet 구현기와 Rest 오명령률 트레이드오프
+              </h3>
+              <p class="row-meta" data-ko="PR #4 Unity 통합 및 추가 실험 정리 후 공개." data-en="After PR #4 cleanup and follow-up experiments.">
+                PR #4 Unity 통합 및 추가 실험 정리 후 공개.
+              </p>
+            </div>
+            <span class="row-tag" data-ko="초안 전" data-en="Upcoming">초안 전</span>
+          </div>
+
+          <div class="line-row upcoming">
+            <div class="row-date">예정</div>
+            <div>
+              <h3 class="row-title" data-ko="동행케어 × PHR MVP 통합 회고" data-en="CareMatch × PHR MVP Integration">
+                동행케어 × PHR MVP 통합 회고
+              </h3>
+              <p class="row-meta" data-ko="핵심 기능 1~2개 통합 후 공개." data-en="After consolidating the core MVP.">
+                핵심 기능 1~2개 통합 후 공개.
+              </p>
+            </div>
+            <span class="row-tag" data-ko="초안 전" data-en="Upcoming">초안 전</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CV -->
+    <section id="cv">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-ko="CV 요약" data-en="CV Summary">CV 요약</h2>
+          <button class="icon-btn" type="button" data-print-cv data-ko="인쇄 / PDF 저장" data-en="Print / PDF">인쇄 / PDF 저장</button>
+        </div>
+
+        <div class="cv-grid">
+          <div class="cv-col">
+            <h3 data-ko="학력 및 교육" data-en="Education">학력 및 교육</h3>
+            <div class="cv-item">
+              <div class="cv-item-title" data-ko="연세대학교 소프트웨어학부" data-en="Yonsei University — Dept. of Software">연세대학교 소프트웨어학부</div>
+              <div class="cv-item-sub" data-ko="학부 재학" data-en="B.S. Candidate">학부 재학</div>
+            </div>
+            <div class="cv-item">
+              <div class="cv-item-title" data-ko="2026 AI 부트캠프 (하계)" data-en="2026 AI Bootcamp (Summer)">2026 AI 부트캠프 (하계)</div>
+              <div class="cv-item-sub" data-ko="AI 빅데이터 분석 · CDM활용의학논문작성 · PHR분석실무 (장학금 수령)" data-en="AI Big Data · OMOP-CDM · PHR Analytics (Scholarship)">AI 빅데이터 분석 · CDM활용의학논문작성 · PHR분석실무 (장학금 수령)</div>
+              <div class="cv-item-date">2026.07</div>
+            </div>
+          </div>
+
+          <div class="cv-col">
+            <h3 data-ko="기술 스택" data-en="Technical Stack">기술 스택</h3>
+            <div class="cv-item">
+              <div class="cv-item-title">AI / ML &amp; RAG</div>
+              <div class="cv-item-sub">PyTorch, Upstage Solar Pro4 / Embedding 2 / Document Parse, 2-gram BM25 · RRF</div>
+            </div>
+            <div class="cv-item">
+              <div class="cv-item-title">Engineering &amp; Data</div>
+              <div class="cv-item-sub">Python, FastAPI, Java / Spring (Gradle), SQL, Kotlin / Android, SAS, OMOP-CDM (ATLAS)</div>
+            </div>
+            <div class="cv-item">
+              <div class="cv-item-title">Contact</div>
+              <div class="cv-item-sub">
+                <a href="https://github.com/jsm0976" target="_blank" rel="noopener">github.com/jsm0976</a> ·
+                <a href="mailto:jsm0976@yonsei.ac.kr">jsm0976@yonsei.ac.kr</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Seongmin Jang</span>
+      <div class="footer-links">
+        <a href="https://github.com/jsm0976" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:jsm0976@yonsei.ac.kr">jsm0976@yonsei.ac.kr</a>
+        <a href="#top" data-ko="맨 위로" data-en="Top">맨 위로</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
