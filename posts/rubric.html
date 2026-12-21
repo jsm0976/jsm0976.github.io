@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rubric 제작기 — Seongmin Jang</title>
+  <meta name="description" content="대회용 채점 스크립트 grade.py를 무의존성 RAG 평가·진단 툴킷 rubric(v0.2.0)으로 독립시키며 실제 2,500문항에서 잡아낸 것들.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">Seongmin Jang</a>
+      <nav class="nav-links" aria-label="Post navigation">
+        <a href="../index.html#honors">수상·교육</a>
+        <a href="../index.html#projects">프로젝트</a>
+        <a href="../index.html#research">관심 분야</a>
+        <a href="../index.html#writing" class="active">글</a>
+        <a href="../index.html#cv">CV</a>
+      </nav>
+      <div class="header-controls">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <a class="article-back" href="../index.html#writing">← 목록으로 돌아가기</a>
+
+    <header class="article-header">
+      <div class="article-kicker">Open-Source Toolkit · rubric v0.2.0</div>
+      <h1>대회용 채점 스크립트 <code>grade.py</code>를 범용 RAG 평가 툴킷 <code>rubric</code>으로 독립시키기까지</h1>
+      <p class="article-meta">
+        <span>2026-12-21</span>
+        <span>·</span>
+        <span>장성민 (<code>jsm0976</code>)</span>
+        <span>·</span>
+        <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">jsm0976/rubric</a>
+      </p>
+    </header>
+
+    <article class="article-body">
+      <blockquote>
+        <strong>한 줄 요약:</strong> <strong>Fact Law</strong>(2026 AI-라운드업 2등)에서 쓰던 평가 코드를 외부 의존성 없는 Python 패키지 <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener"><code>rubric</code></a>으로 재설계했습니다. 실제 2,500문항 리포트에 돌려보니 <strong>기존 요약표에 숨어 있던 8.7 pp Precision 차이</strong>, <strong>산술 파싱 버그 3건</strong>, <strong>soft-refusal 함정 실패</strong>, <strong>연속 ID 지연 장애 버스트</strong>가 그대로 드러났습니다.
+      </blockquote>
+
+      <nav class="article-toc" aria-label="목차">
+        <strong>CONTENTS</strong>
+        <ol>
+          <li><a href="#r1">왜 grade.py를 그대로 두지 않았나?</a></li>
+          <li><a href="#r2">설계 원칙: 무의존성, 결정론적, 실패 원인 중심</a></li>
+          <li><a href="#r3">실제 2,500문항에서 잡아낸 뜻밖의 발견 3가지</a></li>
+          <li><a href="#r4">솔직한 한계와 다음 버전 (v0.3)</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="r1">1. 왜 <code>grade.py</code>를 그대로 두지 않았나?</h2>
+      <p>대회에서 만든 <code>grade.py</code>는 그 프로젝트 하나에는 잘 맞았지만, 다른 곳에 재사용하기엔 세 가지 문제가 있었습니다.</p>
+      <ol>
+        <li><strong>대회 코드와 강하게 묶여 있음:</strong> <code>import config</code>, <code>import rag</code>, <code>diagnose.judge</code>를 직접 불러와서 API 키나 원본 청크 파일이 없으면 실행조차 되지 않았습니다.</li>
+        <li><strong>인용 규칙이 한국어 조례 전용:</strong> 학술 문서(<code>paper.pdf#p12</code>)나 기술 문서(<code>docs/guide.md §3.2</code>) 같은 일반 RAG 평가에 쓸 수 없었습니다.</li>
+        <li><strong>진단과 A/B 비교가 수동:</strong> 점수표는 나오지만 “어떤 문항이 퇴행했고, 왜 함정을 놓쳤는지”를 매번 JSON을 열어 확인해야 했습니다.</li>
+      </ol>
+      <p>그래서 <strong>이미 저장된 평가 결과(<code>JSON</code> / <code>JSONL</code>)만 넣으면 API 키 없이 결정론적으로 채점·진단·비교하는 도구</strong>로 떼어냈습니다. 이름은 중세 필사본에서 핵심 구절을 붉은 잉크로 표시하던 표제이자 현대의 ‘평가 기준표’를 뜻하는 <strong><code>rubric</code></strong>으로 정했습니다.</p>
+
+      <h2 id="r2">2. 설계 원칙: 무의존성, 결정론적, 실패 원인 중심</h2>
+      <pre><code>src/rubric/
+  citations.py   # 다중 인용 스타일 (auto / kr-legal / section / exact), 초과 인용 감점
+  metrics.py     # Overall 지표, p50~p99 꼬리 지연, 유형별 집계
+  numeric.py     # eval() 없는 재귀 하강 산술 검산 + 원문 도출 검증
+  diagnose.py    # 최하위 슬라이스, soft-refusal 함정, 과잉 인용, 꼬리 이상치 분류
+  loader.py      # JSON / JSONL / Fact Law report.rows 로더
+  diff.py        # A/B 델타 계산 및 Fixed / Regressed 문항 ID 추적
+  report.py      # Markdown / JSON / 독립형 HTML 리포트 (score + diff)
+  cli.py         # rubric score | diff | diagnose | audit-math</code></pre>
+      <ul>
+        <li><strong>런타임 의존성 0개:</strong> 순수 Python 표준 라이브러리(<code>&gt;= 3.11</code>)만 사용해 어디서나 <code>pip install -e .</code> 한 줄로 실행됩니다.</li>
+        <li><strong>안전한 산술 검산:</strong> <code>eval()</code> 없이 직접 작성한 재귀 하강 파서(<code>+ - * / ()</code>)로 답변 속 인라인 수식을 검사합니다.</li>
+        <li><strong>플러그인형 인용 스타일:</strong> <code>--style auto | kr-legal | section | exact</code>로 한국어 법령·조례, 학술/기술 문서, 일반 문자열 매칭을 모두 지원합니다.</li>
+      </ul>
+
+      <h2 id="r3">3. 실제 2,500문항에서 잡아낸 뜻밖의 발견 3가지</h2>
+      <p>합성 테스트만 통과시키고 끝내지 않고, 로컬에 보관된 <strong>Fact Law 3개 리포트(총 2,500문항)</strong>에 <code>rubric</code>을 직접 돌려봤습니다. <em>(대회 원본 문항은 공개 레포에 포함하지 않았고, 집계 검증과 합성 예시만 넣었습니다.)</em></p>
+
+      <h3>① 기존 요약표에 숨어 있던 8.7 pp Precision 차이</h3>
+      <p>처음 돌렸을 때 <code>Recall</code>, <code>Exact Match</code>, <code>Trap Defense</code>, <code>p50/p95/p99</code>는 소수점 넷째 자리까지 기존 요약표와 정확히 일치했는데, <strong><code>Precision</code> 하나만 달랐습니다.</strong></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>리포트</th>
+              <th class="num">n</th>
+              <th class="num">Recall</th>
+              <th class="num">Strict Precision</th>
+              <th class="num">Soft Precision</th>
+              <th class="num">Gap</th>
+              <th class="num">Over-cited</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TestSet 1</strong></td><td class="num">1,000</td><td class="num">97.05%</td><td class="num">67.88%</td><td class="num">76.61%</td><td class="num">-8.73 pp</td><td class="num">96</td></tr>
+            <tr><td><strong>TestSet 2</strong></td><td class="num">1,000</td><td class="num">96.22%</td><td class="num">69.99%</td><td class="num">78.10%</td><td class="num">-8.11 pp</td><td class="num">112</td></tr>
+            <tr><td><strong>TestSet 3</strong></td><td class="num">500</td><td class="num">92.65%</td><td class="num">68.99%</td><td class="num">76.23%</td><td class="num">-7.24 pp</td><td class="num">54</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>원인을 331건의 불일치 행에서 확인해 보니(<code>T0006</code> 등), 기존 리포트는 <code>제10조 제4항</code>(정답)과 <code>제10조 제5항</code>(오답)처럼 <strong>조만 맞고 항이 틀린 인용에 0.5 부분 점수를 주고도 이름만 <code>strict</code>라고 붙인 것</strong>이었습니다. 그래서 <code>rubric</code>은 <code>strict_precision</code>과 <code>soft_precision</code>을 아예 분리해 보고하도록 설계했습니다.</p>
+
+      <h3>② 한국어 문장 속 산술 파싱 버그 3건</h3>
+      <p><code>rubric audit-math</code>를 2,500개 답변에 돌렸더니 <code>bench2.json</code>에서 3건이 플래그됐습니다. 원문을 열어보니 모델이 틀린 게 아니라 <strong>제 파서 버그</strong>였습니다.</p>
+      <div class="case-list">
+        <div class="case-box">
+          <div class="case-head"><span>V0022 · V0067</span><span>% 단위 누락 버그</span></div>
+          <p class="case-note"><code>500대 × 40% = 200대</code>, <code>800대 × 1.5% = 12대</code>에서 <code>%</code>를 공백처럼 건너뛰어 각각 <code>20,000</code>, <code>1,200</code>으로 오판했습니다.</p>
+        </div>
+        <div class="case-box">
+          <div class="case-head"><span>V0725</span><span>분수 슬래시 우선순위 버그</span></div>
+          <p class="case-note"><code>100/1,000 ÷ 25/1,000 = 4배</code>에서 <code>/</code>와 <code>÷</code>의 우선순위를 같게 둬 <code>4e-6</code>으로 오판했습니다.</p>
+        </div>
+      </div>
+      <p><code>%</code>를 <code>0.01</code> 배율 토큰으로 승격하고, <code>a/b</code> 분수 리터럴을 <code>÷</code>보다 먼저 축약하도록 고친 뒤 회귀 테스트에 고정했습니다. 다시 돌리자 <strong>2,500 / 2,500 오탐 0건</strong>이 됐습니다.</p>
+      <pre><code># src/rubric/numeric.py — '÷'보다 분수 리터럴('100/1,000')을 먼저 축약
+while i &lt; len(tokens):
+    tok = tokens[i]
+    if tok == "/" and collapsed and i + 1 &lt; len(tokens):
+        left = _parse_num(collapsed[-1])
+        right = _parse_num(tokens[i + 1])
+        if left is not None and right is not None and right != 0:
+            collapsed[-1] = repr(left / right)
+            i += 2
+            continue
+    collapsed.append(tok)
+    i += 1</code></pre>
+
+      <h3>③ <code>rubric diagnose</code>가 드러낸 실패의 실제 모양 (<code>bench3.json</code>)</h3>
+      <p><code>v0.2.0</code>에 추가한 <code>rubric diagnose</code>를 고난도 500문항(<code>bench3.json</code>)에 돌렸더니, 평균 점수만 볼 땐 안 보이던 패턴 두 가지가 1초 만에 나왔습니다.</p>
+      <ul>
+        <li><strong><code>근거없음-가상규정</code> 실패 6건 중 4건이 <code>soft-refusal</code>:</strong> <code>W0015</code>, <code>W0067</code>, <code>W0305</code>, <code>W0417</code> 모두 본문은 <em>“규정이 없습니다”</em>라고 맞게 써놓고도 관련 조항을 2~6개 인용해 버려 <code>확인 불가</code> + <code>[]</code> 규칙에서 탈락한 사례였습니다.</li>
+        <li><strong>꼬리 지연 스파이크는 질문 탓이 아니라 단일 장애 버스트:</strong> <code>&gt;90s</code> 이상치 상위 5건이 <strong><code>W0307</code>(4,071.88s), <code>W0308</code>(4,071.83s), <code>W0309</code>(4,071.60s), <code>W0310</code>(4,071.05s), <code>W0311</code>(4,070.47s)</strong>처럼 <strong>연속된 문항 ID</strong>에 몰려 있었습니다.</li>
+      </ul>
+
+      <h2 id="r4">4. 솔직한 한계와 다음 버전 (v0.3)</h2>
+      <ul>
+        <li><strong>LLM-as-a-Judge 어댑터 없음:</strong> 현재는 결정론적 지표와 미리 채점된 <code>verdict</code>만 읽습니다.</li>
+        <li><strong>언어 편중:</strong> <code>soft-refusal</code> 감지 정규식은 한국어·영어 일부 표현만 다룹니다.</li>
+        <li><strong><code>section</code> 매처는 휴리스틱:</strong> 문서·페이지·섹션 표기 변형이 많은 학술 RAG에 쓰려면 별칭 매핑 설정이 있으면 더 좋습니다.</li>
+      </ul>
+      <p><code>rubric</code>은 거창한 플랫폼이 아니라, <strong>“내 평가를 먼저 믿을 수 있게 만드는 작은 도구”</strong>입니다. 내가 만든 리포트에 다시 들이대 보니까, 그동안 놓쳤던 지표 정의 불일치와 파싱 버그, 장애 패턴이 한 번에 정리됐습니다.</p>
+    </article>
+
+    <div style="margin-top:40px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.88rem;">
+      <a href="../index.html#writing">← 목록으로</a>
+      <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">GitHub (jsm0976/rubric)</a>
+    </div>
+  </main>
+
+  <script src="../app.js"></script>
+</body>
+</html>
