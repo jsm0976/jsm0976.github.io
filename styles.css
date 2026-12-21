@@ -601,6 +601,12 @@ a.line-row:hover .row-title {
   border-left: 1px solid var(--border);
 }
 
+.subproject-item:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  padding: 20px 0;
+  border-left: none;
+}
+
 .subproject-head {
   display: flex;
   align-items: baseline;
