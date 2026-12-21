@@ -60,6 +60,39 @@
     }
   };
 
+  const RUBRIC_DATA = {
+    gap: {
+      note: {
+        ko: "로컬 Fact Law 2,500문항 재검증 결과 — 기존 요약표는 soft(부분 점수)를 strict로 표기하고 있었음 (math 오탐 0/2,500)",
+        en: "Re-scored locally on 2,500 Fact Law outputs — prior summary merged partial credit into strict precision (0/2,500 math flags)"
+      },
+      scaleMax: 100,
+      rows: [
+        { label: "TS1 Soft Prec.", value: 76.61, color: "muted" },
+        { label: "TS1 Strict Prec.", value: 67.88, color: "" },
+        { label: "TS2 Soft Prec.", value: 78.10, color: "muted" },
+        { label: "TS2 Strict Prec.", value: 69.99, color: "" },
+        { label: "TS3 Soft Prec.", value: 76.23, color: "muted" },
+        { label: "TS3 Strict Prec.", value: 68.99, color: "" }
+      ]
+    },
+    demo: {
+      note: {
+        ko: "공개 80문항 합성 벤치마크 (Fixed 20 · Regressed 2: S011, S048) — 대회 원문 미포함",
+        en: "Public 80-question synthetic benchmark (Fixed 20 · Regressed 2: S011, S048) — zero competition data"
+      },
+      scaleMax: 100,
+      rows: [
+        { label: "Recall (A → B)", value: 97.66, color: "teal" },
+        { label: "Recall (Baseline)", value: 87.11, color: "muted" },
+        { label: "Strict Acc (B)", value: 93.75, color: "teal" },
+        { label: "Strict Acc (A)", value: 70.31, color: "muted" },
+        { label: "Trap Def. (B)", value: 93.75, color: "" },
+        { label: "Trap Def. (A)", value: 75.00, color: "amber" }
+      ]
+    }
+  };
+
   const EEG_DATA = {
     acc: {
       note: {
@@ -114,11 +147,14 @@
   }
 
   let factlawTab = "citation";
+  let rubricTab = "gap";
   let eegTab = "acc";
 
   function updateCharts() {
     const fl = FACTLAW_DATA[factlawTab];
     renderBars("factlaw-bars", "factlaw-chart-note", fl.rows, fl.note[currentLang], 100);
+    const rb = RUBRIC_DATA[rubricTab];
+    renderBars("rubric-bars", "rubric-chart-note", rb.rows, rb.note[currentLang], rb.scaleMax);
     const eg = EEG_DATA[eegTab];
     renderBars("eeg-bars", "eeg-chart-note", eg.rows, eg.note[currentLang], eg.scaleMax);
   }
@@ -183,6 +219,20 @@
       btn.addEventListener("click", () => {
         factlawTab = btn.dataset.flTab;
         document.querySelectorAll("[data-fl-tab]").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        updateCharts();
+      });
+    });
+
+    // rubric metric tabs
+    document.querySelectorAll("[data-rubric-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rubricTab = btn.dataset.rubricTab;
+        document.querySelectorAll("[data-rubric-tab]").forEach((b) => {
           b.classList.remove("active");
           b.setAttribute("aria-selected", "false");
         });
