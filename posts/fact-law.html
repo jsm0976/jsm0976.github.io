@@ -159,8 +159,8 @@
             <tr>
               <th>평가셋</th>
               <th class="num">Recall</th>
-              <th class="num">Precision</th>
-              <th class="num">F1</th>
+              <th class="num">Precision (Strict/Soft)</th>
+              <th class="num">F1 (Strict/Soft)</th>
               <th class="num">EM</th>
               <th class="num">Acc (Strict/Soft)</th>
               <th class="num">함정 방어</th>
@@ -171,8 +171,8 @@
             <tr>
               <td><strong>TestSet 1</strong> (1,000q)</td>
               <td class="num">97.05%</td>
-              <td class="num">76.61%</td>
-              <td class="num">83.27%</td>
+              <td class="num">67.88% / 76.61%</td>
+              <td class="num">75.51% / 83.27%</td>
               <td class="num">45.62%</td>
               <td class="num">89.00% / 91.87%</td>
               <td class="num">96.50%</td>
@@ -181,8 +181,8 @@
             <tr>
               <td><strong>TestSet 2</strong> (1,000q)</td>
               <td class="num">96.22%</td>
-              <td class="num">78.10%</td>
-              <td class="num">83.78%</td>
+              <td class="num">69.99% / 78.10%</td>
+              <td class="num">76.47% / 83.78%</td>
               <td class="num">51.12%</td>
               <td class="num">86.38% / 90.38%</td>
               <td class="num">97.00%</td>
@@ -191,8 +191,8 @@
             <tr>
               <td><strong>TestSet 3</strong> (500q)</td>
               <td class="num">92.65%</td>
-              <td class="num">76.23%</td>
-              <td class="num">81.30%</td>
+              <td class="num">68.99% / 76.23%</td>
+              <td class="num">74.73% / 81.30%</td>
               <td class="num">49.50%</td>
               <td class="num">85.25% / 88.25%</td>
               <td class="num">88.00%</td>
@@ -201,7 +201,7 @@
           </tbody>
         </table>
       </div>
-      <p style="font-size:0.83rem;color:var(--text-muted)">※ 세 리포트(<code>bench_*_report.json</code>) 모두 <code>errors: 0</code>, <code>format_ok: 100%</code>. TestSet 1 평균 5.61s, TestSet 2 평균 6.25s (90초 이내 1,000/1,000). TestSet 3(V2.4 이전)에는 일부 API 지연 스파이크(<code>max_sec: 4071.88</code>)가 포함됐으며, 이후 V2.4에서 429 세마포어·디스크 캐시·타임아웃 폴백을 추가했습니다.</p>
+      <p style="font-size:0.83rem;color:var(--text-muted)">※ 세 리포트(<code>bench_*_report.json</code>) 모두 <code>errors: 0</code>, <code>format_ok: 100%</code>. 기존 요약표는 <code>soft</code>(조 부분점수 0.5 포함) Precision/F1을 <code>strict</code>로 표기하고 있어, 후속 <a href="rubric.html"><code>rubric</code></a> 재검증 기준으로 <strong>항 단위 Strict / 조 부분점수 Soft</strong>를 모두 병기했습니다. TestSet 1 평균 5.61s, TestSet 2 평균 6.25s (90초 이내 1,000/1,000). TestSet 3(V2.4 이전)에는 일부 API 지연 스파이크(<code>max_sec: 4071.88</code>)가 포함됐으며, 이후 V2.4에서 429 세마포어·디스크 캐시·타임아웃 폴백을 추가했습니다.</p>
 
       <h3>의외로 컸던 일: 정답 키 자체 감사 (<code>testset_key_review.md</code>)</h3>
       <p>TestSet 3 채점 중 “틀림”으로 나온 29건을 조례 원문과 한 건씩 다시 대조해 봤습니다. 놀랍게도 그중 <strong>5건은 모델이 아니라 정답 키 쪽의 계산·해석 오류</strong>였습니다.</p>

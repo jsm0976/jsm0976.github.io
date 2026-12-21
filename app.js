@@ -23,8 +23,9 @@
         { label: "TS2 Recall", value: 96.22, color: "" },
         { label: "TS3 Recall (V2.4)", value: 98.57, color: "teal" },
         { label: "TS3 Recall (base)", value: 92.65, color: "muted" },
-        { label: "TS2 Precision", value: 78.10, color: "" },
-        { label: "TS2 F1 (strict)", value: 83.78, color: "teal" },
+        { label: "TS2 Strict Prec.", value: 69.99, color: "" },
+        { label: "TS2 Soft Prec.", value: 78.10, color: "muted" },
+        { label: "TS2 F1 (strict)", value: 76.47, color: "teal" },
         { label: "TS2 Exact Match", value: 51.12, color: "amber" }
       ]
     },
