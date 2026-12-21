@@ -188,9 +188,9 @@
           <div class="project-top">
             <div>
               <h3 class="project-title">rubric — <span data-ko="무의존성 RAG 평가·진단 툴킷" data-en="Zero-Dependency RAG Eval Toolkit">무의존성 RAG 평가·진단 툴킷</span></h3>
-              <p class="project-subtitle" data-ko="단독 오픈소스 (MIT) · Fact Law grade.py 분리·재설계 · 12개 테스트 &amp; GitHub Actions CI" data-en="Solo OSS (MIT) · Extracted from Fact Law's grade.py · 12 unit tests &amp; GitHub Actions CI">단독 오픈소스 (MIT) · Fact Law grade.py 분리·재설계 · 12개 테스트 &amp; GitHub Actions CI</p>
+              <p class="project-subtitle" data-ko="단독 오픈소스 (MIT) · Fact Law grade.py 분리·재설계 · 16개 테스트 &amp; GitHub Actions CI" data-en="Solo OSS (MIT) · Extracted from Fact Law's grade.py · 16 unit tests &amp; GitHub Actions CI">단독 오픈소스 (MIT) · Fact Law grade.py 분리·재설계 · 16개 테스트 &amp; GitHub Actions CI</p>
             </div>
-            <span class="project-status">v0.3.0 · 2026.12</span>
+            <span class="project-status">v0.4.0 · 2026.12</span>
           </div>
 
           <div class="arch-line" aria-label="rubric CLI workflow">
@@ -203,20 +203,20 @@
                 <li data-ko="순수 Python stdlib(의존성 0개) · API 비용 0원으로 JSON/JSONL 리포트에서 결정론적 채점, 꼬리 지연(p50~p99), A/B 회귀 비교를 수행." data-en="Pure Python stdlib (zero runtime deps, zero API cost) for deterministic scoring, tail-latency percentiles (p50–p99), and A/B diffing on JSON/JSONL runs.">
                   순수 Python stdlib(의존성 0개) · API 비용 0원으로 JSON/JSONL 리포트에서 결정론적 채점, 꼬리 지연(p50~p99), A/B 회귀 비교를 수행.
                 </li>
-                <li data-ko="다중 인용 스타일(kr-legal · section · exact) 및 항 단위 strict vs. 조 부분점수 soft precision 분리 보고 (2,500q 검증에서 ~8.7 pp 차이 발견)." data-en="Pluggable citation styles (kr-legal, section, exact) and separate strict vs. soft precision reporting (uncovered an ~8.7 pp gap on 2,500 real outputs).">
-                  다중 인용 스타일(kr-legal · section · exact) 및 항 단위 strict vs. 조 부분점수 soft precision 분리 보고 (2,500q 검증에서 ~8.7 pp 차이 발견).
+                <li data-ko="다중 인용 스타일(kr-legal · section · exact), 문서 별칭 정규화(--aliases) 및 strict/soft precision 분리 보고 (2,500q 검증에서 ~8.7 pp 차이 발견)." data-en="Pluggable citation styles (kr-legal, section, exact), document alias mapping (--aliases), and strict vs. soft precision (uncovered an ~8.7 pp gap on 2,500 real outputs).">
+                  다중 인용 스타일(kr-legal · section · exact), 문서 별칭 정규화(--aliases) 및 strict/soft precision 분리 보고 (2,500q 검증에서 ~8.7 pp 차이 발견).
                 </li>
                 <li data-ko="eval() 없는 재귀 하강 산술 검산기(날짜 마스킹·%·분수 나눗셈 처리, 2,500/2,500 오탐 0건) 및 soft-refusal 함정·연속 ID 장애 버스트 진단." data-en="eval()-free recursive-descent arithmetic auditor (date masking, %, fraction division; 0 false flags on 2,500 outputs) plus soft-refusal and outage diagnostics.">
                   eval() 없는 재귀 하강 산술 검산기(날짜 마스킹·%·분수 나눗셈 처리, 2,500/2,500 오탐 0건) 및 soft-refusal 함정·연속 ID 장애 버스트 진단.
                 </li>
-                <li data-ko="PR CI 회귀 게이트(--fail-on-regression, --max-p95-delta)와 80문항 합성 벤치마크 독립형 HTML 리포트 데모 제공 (대회 원문 데이터 비공개)." data-en="PR CI regression gates (--fail-on-regression, --max-p95-delta) and standalone HTML report demos backed by an 80-question synthetic benchmark.">
-                  PR CI 회귀 게이트(--fail-on-regression, --max-p95-delta)와 80문항 합성 벤치마크 독립형 HTML 리포트 데모 제공 (대회 원문 데이터 비공개).
+                <li data-ko="PR CI 회귀 게이트(--fail-on-regression, --format pr), 선택형 judge_fn 훅, 80문항 합성 벤치마크 독립형 HTML 데모 제공 (대회 원문 데이터 비공개)." data-en="PR CI regression gates (--fail-on-regression, --format pr), optional judge_fn hook, and standalone 80-question synthetic HTML report demos.">
+                  PR CI 회귀 게이트(--fail-on-regression, --format pr), 선택형 judge_fn 훅, 80문항 합성 벤치마크 독립형 HTML 데모 제공 (대회 원문 데이터 비공개).
                 </li>
               </ul>
-              <p class="meta-line">Python 3.11+ (stdlib) · CLI · HTML Reports · unittest (12 tests) · GitHub Actions · MIT</p>
+              <p class="meta-line">Python 3.11+ (stdlib) · CLI · HTML / PR Reports · unittest (16 tests) · GitHub Actions · MIT</p>
               <div class="project-links">
                 <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">GitHub (jsm0976/rubric)</a>
-                <a href="https://github.com/jsm0976/rubric/releases/tag/v0.3.0" target="_blank" rel="noopener">v0.3.0 Release</a>
+                <a href="https://github.com/jsm0976/rubric/releases/tag/v0.4.0" target="_blank" rel="noopener">v0.4.0 Release</a>
                 <a href="demos/rubric-diff.html" target="_blank" rel="noopener" data-ko="A/B Diff 데모 (80q)" data-en="A/B Diff Demo (80q)">A/B Diff 데모 (80q)</a>
                 <a href="demos/rubric-score.html" target="_blank" rel="noopener" data-ko="Score 데모 (80q)" data-en="Score Demo (80q)">Score 데모 (80q)</a>
                 <a href="posts/rubric.html" data-ko="제작기 읽기" data-en="Read Write-up">제작기 읽기</a>
@@ -292,17 +292,6 @@
               다른 SSD의 프론트·초기 백엔드 확인 후, 진료 대화(STT)→구조화 PHR·근거 검증 방향으로 통합 또는 신규 진행 예정.
             </p>
             <p class="meta-line">Structured Extraction · Grounded Verification</p>
-          </article>
-
-          <article class="subproject-item" data-category="app">
-            <div class="subproject-head">
-              <h3>Siksa_Nator</h3>
-              <span class="row-date">2026</span>
-            </div>
-            <p data-ko="모바일프로그래밍 Android/Kotlin 식사 메뉴 추천 앱. APK 빌드와 시연 영상까지 마쳤고, 이미지·메뉴 편집·추천 이유·예외 처리 등 개선 항목 반영 예정." data-en="Android/Kotlin meal recommendation app (APK &amp; demo complete). Backlogged polish: food images, editing, explanations, back-navigation guard.">
-              모바일프로그래밍 Android/Kotlin 식사 메뉴 추천 앱. APK 빌드와 시연 영상까지 마쳤고, 이미지·메뉴 편집·추천 이유·예외 처리 등 개선 항목 반영 예정.
-            </p>
-            <p class="meta-line">Kotlin · Android</p>
           </article>
         </div>
       </div>

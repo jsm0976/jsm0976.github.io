@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>rubric 제작기 — Seongmin Jang</title>
-  <meta name="description" content="대회용 채점 스크립트 grade.py를 무의존성 RAG 평가·진단·CI 게이트 툴킷 rubric(v0.3.0)으로 독립시키며 실제 2,500문항에서 잡아낸 것들.">
-  <meta property="og:title" content="grade.py를 범용 RAG 평가 툴킷 rubric(v0.3.0)으로 독립시키기까지">
+  <meta name="description" content="대회용 채점 스크립트 grade.py를 무의존성 RAG 평가·진단·CI 게이트 툴킷 rubric(v0.4.0)으로 독립시키며 실제 2,500문항에서 잡아낸 것들.">
+  <meta property="og:title" content="grade.py를 범용 RAG 평가 툴킷 rubric(v0.4.0)으로 독립시키기까지">
   <meta property="og:description" content="RAGAS·DeepEval·promptfoo와의 포지셔닝, 2,500문항 재검증에서 드러난 8.7 pp Precision 차이, 산술 파싱 버그 3건, 80q 합성 데모와 CI 회귀 게이트.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://jsm0976.github.io/posts/rubric.html">
@@ -36,7 +36,7 @@
     <a class="article-back" href="../index.html#writing">← 목록으로 돌아가기</a>
 
     <header class="article-header">
-      <div class="article-kicker">Open-Source Toolkit · rubric v0.3.0</div>
+      <div class="article-kicker">Open-Source Toolkit · rubric v0.4.0</div>
       <h1>대회용 채점 스크립트 <code>grade.py</code>를 범용 RAG 평가 툴킷 <code>rubric</code>으로 독립시키기까지</h1>
       <p class="article-meta">
         <span>2026-12-21</span>
@@ -45,7 +45,7 @@
         <span>·</span>
         <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">jsm0976/rubric</a>
         <span>·</span>
-        <a href="https://github.com/jsm0976/rubric/releases/tag/v0.3.0" target="_blank" rel="noopener">v0.3.0 Release</a>
+        <a href="https://github.com/jsm0976/rubric/releases/tag/v0.4.0" target="_blank" rel="noopener">v0.4.0 Release</a>
       </p>
     </header>
 
@@ -213,13 +213,14 @@ while i &lt; len(tokens):
       --max-p95-delta 2.0 \
       --format html --out artifacts/diff.html</code></pre>
 
-      <h2 id="r6">6. 솔직한 한계와 다음 단계</h2>
+      <h2 id="r6">6. <code>v0.4.0</code>에서 해결한 한계와 남은 과제</h2>
       <ul>
-        <li><strong>LLM-as-a-Judge 어댑터 없음:</strong> 현재는 결정론적 지표와 미리 채점된 <code>verdict</code>만 읽습니다. 의미적 정오 판정이 필요하면 별도 파이프라인에서 판정 결과를 JSON에 붙여 넘겨야 합니다.</li>
-        <li><strong>언어 편중:</strong> <code>soft-refusal</code> 감지 정규식은 한국어·영어 일부 표현만 다룹니다.</li>
-        <li><strong><code>section</code> 매처는 휴리스틱:</strong> 문서·페이지·섹션 표기 변형이 많은 학술 RAG에 쓰려면 별칭 매핑 설정이 있으면 더 좋습니다.</li>
+        <li><strong>문서 별칭 정규화(<code>--aliases</code>) 추가:</strong> <code>rfc9110#9.3</code> ↔ <code>RFC 9110 §9.3</code>처럼 문서 표기가 흔들려도 JSON 매핑 한 파일로 통일합니다.</li>
+        <li><strong>선택형 <code>judge_fn</code> 훅 추가:</strong> 기본 API 비용 0원은 그대로 두고, 원할 때만 외부 LLM·규칙 채점 함수를 꽂아 <code>verdict</code>가 빈 문항을 채점할 수 있습니다.</li>
+        <li><strong>한·영 <code>soft-refusal</code> 큐 확장 &amp; <code>diff --format pr</code>:</strong> <code>does not specify</code>, <code>따로 정해져 있지 않</code> 등 변형 표현을 보강하고, <code>gh pr comment</code>에 바로 붙이는 PR 요약 포맷을 추가했습니다.</li>
+        <li><strong>남은 과제:</strong> PyPI 정식 배포, 기본 제공 언어별 <code>soft-refusal</code> 규칙팩 분리.</li>
       </ul>
-      <p><code>rubric</code>은 거창한 플랫폼이 아니라, <strong>“내 평가를 먼저 믿을 수 있게 만드는 작은 도구”</strong>입니다. <code>v0.3.0</code>의 CI 게이트까지 붙여 두니, 앞으로 다른 RAG 실험을 돌릴 때도 평균 점수에 속지 않고 같은 기준으로 바로 비교할 수 있게 됐습니다.</p>
+      <p><code>rubric</code>은 거창한 플랫폼이 아니라, <strong>“내 평가를 먼저 믿을 수 있게 만드는 작은 도구”</strong>입니다. <code>v0.4.0</code>까지 정리해 두니 법령뿐 아니라 앞으로 어떤 새 RAG 프로젝트를 하더라도 같은 기준으로 바로 검증할 수 있게 됐습니다.</p>
     </article>
 
     <div style="margin-top:40px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.88rem;">
@@ -227,7 +228,7 @@ while i &lt; len(tokens):
       <span style="display:flex;gap:16px;flex-wrap:wrap;">
         <a href="../demos/rubric-diff.html" target="_blank" rel="noopener">A/B Diff 데모 (80q)</a>
         <a href="../demos/rubric-score.html" target="_blank" rel="noopener">Score 데모 (80q)</a>
-        <a href="https://github.com/jsm0976/rubric/releases/tag/v0.3.0" target="_blank" rel="noopener">v0.3.0 Release</a>
+        <a href="https://github.com/jsm0976/rubric/releases/tag/v0.4.0" target="_blank" rel="noopener">v0.4.0 Release</a>
         <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">GitHub (jsm0976/rubric)</a>
       </span>
     </div>
