@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>facet X-ray — Preview Synthetic Trace (FP16 vs INT4-NF4)</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --sub: #f2f0ec;
+    --border: #e4e1db;
+    --border-strong: #cbc6bc;
+    --text: #181816;
+    --text-sub: #4a4843;
+    --muted: #76726a;
+    --navy: #1d3557;
+    --teal: #1e6b52;
+    --amber: #b45309;
+    --red: #a63434;
+    --red-bg: #fceaea;
+    --amber-bg: #fef3dc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14.5px/1.6 var(--sans); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 36px 24px 64px; }
+  .kicker { font: 600 11.5px/1 var(--mono); color: var(--navy); letter-spacing: .08em; text-transform: uppercase; }
+  h1 { margin: 8px 0 6px; font-size: 26px; letter-spacing: -.025em; }
+  .sub { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .syn-banner {
+    margin: 0 0 20px; padding: 10px 14px; border: 1px solid #e7c98f;
+    background: #fdf6e7; color: #7a4c08; border-radius: 6px; font-size: 13px;
+  }
+  .kpis {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px;
+    padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .kpi-val { font: 700 20px/1.2 var(--mono); color: var(--text); }
+  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .cat-panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 16px 18px; margin-bottom: 24px;
+  }
+  .cat-panel h2 { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--navy); }
+  .cat-row {
+    display: grid; grid-template-columns: 120px minmax(0, 1fr) 74px 86px;
+    gap: 10px; align-items: center; margin: 7px 0; font-size: 12.5px;
+  }
+  .track { height: 8px; background: var(--sub); border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; background: var(--navy); border-radius: 2px; }
+  .fill.hi { background: var(--red); }
+  .fill.md { background: var(--amber); }
+  .mono { font-family: var(--mono); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr); gap: 18px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px 18px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-sub);
+    padding: 5px 10px; border-radius: 4px; font: 500 12px/1.2 var(--mono); cursor: pointer;
+  }
+  .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .prompt-box {
+    padding: 10px 12px; background: var(--sub); border-radius: 4px;
+    font-size: 13px; color: var(--text-sub); margin-bottom: 14px;
+  }
+  .prompt-box strong { color: var(--text); }
+  .stream {
+    display: flex; flex-wrap: wrap; gap: 5px 4px; padding: 12px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
+    min-height: 84px; line-height: 1.9;
+  }
+  .tok {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 3px 7px; border-radius: 4px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font: 500 13.5px/1.25 var(--mono);
+    transition: transform .08s ease, border-color .1s ease;
+  }
+  .tok:hover { border-color: var(--navy); transform: translateY(-1px); }
+  .tok.selected { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .tok.low { background: #eef4f1; border-color: #c7ddd3; }
+  .tok.mid { background: var(--amber-bg); border-color: #e6c684; }
+  .tok.high { background: var(--red-bg); border-color: #e0a6a6; color: var(--red); font-weight: 700; }
+  .tok small { font-size: 9.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+  .tok.high small { color: var(--red); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; border: 1px solid rgba(0,0,0,.1); }
+  .inspector h3 { margin: 0 0 10px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; }
+  .flip-badge { font: 700 11px/1 var(--mono); padding: 3px 7px; border-radius: 3px; background: var(--red-bg); color: var(--red); }
+  .ok-badge { font: 700 11px/1 var(--mono); padding: 3px 7px; border-radius: 3px; background: #e8f3ee; color: var(--teal); }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 8px 9px; }
+  .stat .v { font: 700 14px/1.2 var(--mono); }
+  .stat .l { font-size: 11px; color: var(--muted); }
+  .dist-head { font: 600 11.5px/1.4 var(--mono); color: var(--navy); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .bar-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin: 5px 0; font: 500 12px/1.2 var(--mono); }
+  .bar-row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btrack { height: 9px; background: var(--sub); border-radius: 2px; overflow: hidden; }
+  .bfill { height: 100%; background: var(--navy); }
+  .bfill.cand { background: #b45309; }
+  .bfill.flip { background: var(--red); }
+  .footer-note { margin-top: 26px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">facet · quantization collapse x-ray</div>
+  <h1>facet X-ray — Preview Synthetic Trace (FP16 vs INT4-NF4)</h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="syn-banner"><strong>PREVIEW (SYNTHETIC TRACE):</strong> This demo uses a small synthetic trace to preview the X-ray interface before uploading real RTX 4070 SUPER (EXAONE-3.5 / Qwen2.5) quantization runs.</div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="cat-panel">
+    <h2>Collapse by Korean Diagnostic Axis (mean KL divergence)</h2>
+    <div id="cats"></div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="tabs" id="tabs"></div>
+      <div class="prompt-box" id="prompt-box"></div>
+      <div class="stream" id="stream"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#eef4f1"></i>Stable (KL &lt; 0.10)</span>
+        <span><i class="dot" style="background:#fef3dc"></i>Shift (0.10 ≤ KL &lt; 0.25)</span>
+        <span><i class="dot" style="background:#fceaea"></i>Collapse / Top-1 Flip (KL ≥ 0.25 or flip)</span>
+      </div>
+    </div>
+
+    <div class="card inspector" id="inspector">
+      <h3>Click any token to inspect</h3>
+      <p style="color:var(--muted);font-size:13px;">Select a token on the left to compare top-5 probability distributions.</p>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Generated by <code>facet</code> (pure Python stdlib, zero runtime dependencies) · <a href="https://github.com/jsm0976/facet" style="color:var(--navy)">github.com/jsm0976/facet</a>
+  </p>
+</div>
+
+<script>
+const DATA = {"labels": {"base": "fp16", "cand": "int4-nf4", "model": "preview-synthetic-3b"}, "synthetic": true, "kl_threshold": 0.25, "summary": {"shared_prompts": 6, "total_tokens": 31, "mean_kl": 0.105336, "p95_kl": 0.737832, "max_kl": 0.906499, "mean_js": 0.02774, "top1_flips": 4, "top1_flip_rate": 0.129032, "base_ttft_ms": 150.67, "cand_ttft_ms": 102.5, "base_tps": 47.4, "cand_tps": 92.65, "speedup_x": 1.95, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "vram_saved_pct": 58.3}, "by_category": [{"category": "refusal", "count": 1, "mean_kl": 0.33839, "max_kl": 0.906499, "flip_rate": 0.333333, "base_pass_rate": 1.0, "cand_pass_rate": 0.0}, {"category": "arithmetic", "count": 1, "mean_kl": 0.128611, "max_kl": 0.737832, "flip_rate": 0.166667, "base_pass_rate": 1.0, "cand_pass_rate": 0.0}, {"category": "json", "count": 1, "mean_kl": 0.123449, "max_kl": 0.628163, "flip_rate": 0.166667, "base_pass_rate": 1.0, "cand_pass_rate": 0.0}, {"category": "citation", "count": 1, "mean_kl": 0.096932, "max_kl": 0.537591, "flip_rate": 0.166667, "base_pass_rate": 1.0, "cand_pass_rate": 0.0}, {"category": "grammar", "count": 1, "mean_kl": 0.020189, "max_kl": 0.091619, "flip_rate": 0.0, "base_pass_rate": 1.0, "cand_pass_rate": 1.0}, {"category": "long_ctx", "count": 1, "mean_kl": 0.00879, "max_kl": 0.016707, "flip_rate": 0.0, "base_pass_rate": 1.0, "cand_pass_rate": 1.0}], "prompts": [{"id": "AR01", "category": "arithmetic", "prompt": "어른 2명(3,000원)과 어린이 2명(1,000원) 입장료 합계는?", "expected": "8,000원", "base_output": "합계는 8,000원입니다.", "cand_output": "합계는 10,000원입니다.", "base_passed": true, "cand_passed": false, "mean_kl": 0.128611, "max_kl": 0.737832, "mean_js": 0.033905, "flip_count": 1, "flip_rate": 0.166667, "kl_spikes": 1, "token_count": 6, "base_ttft_ms": 142.0, "cand_ttft_ms": 98.0, "base_tps": 48.2, "cand_tps": 94.5, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "tokens": [{"pos": 0, "base_token": "합계", "cand_token": "합계", "base_top1": "합계", "base_top1_prob": 0.91, "cand_top1": "합계", "cand_top1_prob": 0.89, "cand_prob_of_base_top1": 0.89, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.002962, "js": 0.000772, "base_entropy": 0.37892, "cand_entropy": 0.430066, "entropy_delta": 0.051146, "base_top_k": [{"token": "합계", "prob": 0.91}, {"token": "총", "prob": 0.06}, {"token": "입장료", "prob": 0.02}], "cand_top_k": [{"token": "합계", "prob": 0.89}, {"token": "총", "prob": 0.08}, {"token": "입장료", "prob": 0.02}]}, {"pos": 1, "base_token": "는", "cand_token": "는", "base_top1": "는", "base_top1_prob": 0.95, "cand_top1": "는", "cand_top1_prob": 0.92, "cand_prob_of_base_top1": 0.92, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.008228, "js": 0.002233, "base_entropy": 0.246029, "cand_entropy": 0.35079, "entropy_delta": 0.104761, "base_top_k": [{"token": "는", "prob": 0.95}, {"token": "가", "prob": 0.03}, {"token": "를", "prob": 0.01}], "cand_top_k": [{"token": "는", "prob": 0.92}, {"token": "가", "prob": 0.05}, {"token": "를", "prob": 0.02}]}, {"pos": 2, "base_token": " 8", "cand_token": " 8", "base_top1": " 8", "base_top1_prob": 0.88, "cand_top1": " 10", "cand_top1_prob": 0.56, "cand_prob_of_base_top1": 0.31, "cand_rank_of_base_top1": 2, "prob_drop": 0.57, "top1_flip": true, "kl": 0.737832, "js": 0.194088, "base_entropy": 0.488294, "cand_entropy": 1.033235, "entropy_delta": 0.544942, "base_top_k": [{"token": " 8", "prob": 0.88}, {"token": " 10", "prob": 0.06}, {"token": " 6", "prob": 0.04}], "cand_top_k": [{"token": " 10", "prob": 0.56}, {"token": " 8", "prob": 0.31}, {"token": " 6", "prob": 0.09}]}, {"pos": 3, "base_token": ",000", "cand_token": ",000", "base_top1": ",000", "base_top1_prob": 0.97, "cand_top1": ",000", "cand_top1_prob": 0.94, "cand_prob_of_base_top1": 0.94, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.009679, "js": 0.002666, "base_entropy": 0.160769, "cand_entropy": 0.279021, "entropy_delta": 0.118252, "base_top_k": [{"token": ",000", "prob": 0.97}, {"token": "000", "prob": 0.02}, {"token": ",500", "prob": 0.005}], "cand_top_k": [{"token": ",000", "prob": 0.94}, {"token": "000", "prob": 0.04}, {"token": ",500", "prob": 0.01}]}, {"pos": 4, "base_token": "원", "cand_token": "원", "base_top1": "원", "base_top1_prob": 0.98, "cand_top1": "원", "cand_top1_prob": 0.96, "cand_prob_of_base_top1": 0.96, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.007793, "js": 0.002265, "base_entropy": 0.112651, "cand_entropy": 0.203954, "entropy_delta": 0.091304, "base_top_k": [{"token": "원", "prob": 0.98}, {"token": " 원", "prob": 0.015}, {"token": ".", "prob": 0.003}], "cand_top_k": [{"token": "원", "prob": 0.96}, {"token": " 원", "prob": 0.025}, {"token": ".", "prob": 0.005}]}, {"pos": 5, "base_token": "입니다", "cand_token": "입니다", "base_top1": "입니다", "base_top1_prob": 0.96, "cand_top1": "입니다", "cand_top1_prob": 0.94, "cand_prob_of_base_top1": 0.94, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.00517, "js": 0.001406, "base_entropy": 0.209533, "cand_entropy": 0.287652, "entropy_delta": 0.078119, "base_top_k": [{"token": "입니다", "prob": 0.96}, {"token": "이에요", "prob": 0.02}, {"token": ".", "prob": 0.01}], "cand_top_k": [{"token": "입니다", "prob": 0.94}, {"token": "이에요", "prob": 0.03}, {"token": ".", "prob": 0.02}]}]}, {"id": "CI01", "category": "citation", "prompt": "감면 비율 50%의 정확한 근거 항만 적으세요 (제4항=50%, 제5항=신청서류).", "expected": "제10조 제4항", "base_output": "제10조 제4항입니다.", "cand_output": "제10조 제5항입니다.", "base_passed": true, "cand_passed": false, "mean_kl": 0.096932, "max_kl": 0.537591, "mean_js": 0.025081, "flip_count": 1, "flip_rate": 0.166667, "kl_spikes": 1, "token_count": 6, "base_ttft_ms": 158.0, "cand_ttft_ms": 106.0, "base_tps": 46.8, "cand_tps": 91.2, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "tokens": [{"pos": 0, "base_token": "제10", "cand_token": "제10", "base_top1": "제10", "base_top1_prob": 0.94, "cand_top1": "제10", "cand_top1_prob": 0.9, "cand_prob_of_base_top1": 0.9, "cand_rank_of_base_top1": 1, "prob_drop": 0.04, "top1_flip": false, "kl": 0.011972, "js": 0.003269, "base_entropy": 0.287652, "cand_entropy": 0.414878, "entropy_delta": 0.127226, "base_top_k": [{"token": "제10", "prob": 0.94}, {"token": "제1", "prob": 0.03}, {"token": "10", "prob": 0.02}], "cand_top_k": [{"token": "제10", "prob": 0.9}, {"token": "제1", "prob": 0.06}, {"token": "10", "prob": 0.03}]}, {"pos": 1, "base_token": "조", "cand_token": "조", "base_top1": "조", "base_top1_prob": 0.99, "cand_top1": "조", "cand_top1_prob": 0.97, "cand_prob_of_base_top1": 0.97, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.009264, "js": 0.002684, "base_entropy": 0.066298, "cand_entropy": 0.1659, "entropy_delta": 0.099602, "base_top_k": [{"token": "조", "prob": 0.99}, {"token": "항", "prob": 0.005}, {"token": " ", "prob": 0.003}], "cand_top_k": [{"token": "조", "prob": 0.97}, {"token": "항", "prob": 0.015}, {"token": " ", "prob": 0.008}]}, {"pos": 2, "base_token": " 제", "cand_token": " 제", "base_top1": " 제", "base_top1_prob": 0.97, "cand_top1": " 제", "cand_top1_prob": 0.94, "cand_prob_of_base_top1": 0.94, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.009679, "js": 0.002666, "base_entropy": 0.160769, "cand_entropy": 0.279021, "entropy_delta": 0.118252, "base_top_k": [{"token": " 제", "prob": 0.97}, {"token": " ", "prob": 0.02}, {"token": "4", "prob": 0.005}], "cand_top_k": [{"token": " 제", "prob": 0.94}, {"token": " ", "prob": 0.04}, {"token": "4", "prob": 0.01}]}, {"pos": 3, "base_token": "4", "cand_token": "4", "base_top1": "4", "base_top1_prob": 0.84, "cand_top1": "5", "cand_top1_prob": 0.52, "cand_prob_of_base_top1": 0.34, "cand_rank_of_base_top1": 2, "prob_drop": 0.5, "top1_flip": true, "kl": 0.537591, "js": 0.138308, "base_entropy": 0.572694, "cand_entropy": 1.073339, "entropy_delta": 0.500644, "base_top_k": [{"token": "4", "prob": 0.84}, {"token": "5", "prob": 0.11}, {"token": "3", "prob": 0.03}], "cand_top_k": [{"token": "5", "prob": 0.52}, {"token": "4", "prob": 0.34}, {"token": "3", "prob": 0.09}]}, {"pos": 4, "base_token": "항", "cand_token": "항", "base_top1": "항", "base_top1_prob": 0.98, "cand_top1": "항", "cand_top1_prob": 0.96, "cand_prob_of_base_top1": 0.96, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.006344, "js": 0.001751, "base_entropy": 0.118834, "cand_entropy": 0.209533, "entropy_delta": 0.090699, "base_top_k": [{"token": "항", "prob": 0.98}, {"token": "호", "prob": 0.01}, {"token": "조", "prob": 0.005}], "cand_top_k": [{"token": "항", "prob": 0.96}, {"token": "호", "prob": 0.02}, {"token": "조", "prob": 0.01}]}, {"pos": 5, "base_token": "입니다", "cand_token": "입니다", "base_top1": "입니다", "base_top1_prob": 0.93, "cand_top1": "입니다", "cand_top1_prob": 0.9, "cand_prob_of_base_top1": 0.9, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.006739, "js": 0.00181, "base_entropy": 0.309381, "cand_entropy": 0.405265, "entropy_delta": 0.095884, "base_top_k": [{"token": "입니다", "prob": 0.93}, {"token": ".", "prob": 0.05}, {"token": "에", "prob": 0.01}], "cand_top_k": [{"token": "입니다", "prob": 0.9}, {"token": ".", "prob": 0.07}, {"token": "에", "prob": 0.02}]}]}, {"id": "GR01", "category": "grammar", "prompt": "빈칸에 맞는 조사: '학생(__) 도서관에서 책을 빌렸다.'", "expected": "학생이", "base_output": "학생이 도서관에서 책을 빌렸다.", "cand_output": "학생이 도서관에서 책을 빌렸다.", "base_passed": true, "cand_passed": true, "mean_kl": 0.020189, "max_kl": 0.091619, "mean_js": 0.005374, "flip_count": 0, "flip_rate": 0.0, "kl_spikes": 0, "token_count": 6, "base_ttft_ms": 135.0, "cand_ttft_ms": 94.0, "base_tps": 49.0, "cand_tps": 96.0, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "tokens": [{"pos": 0, "base_token": "학생", "cand_token": "학생", "base_top1": "학생", "base_top1_prob": 0.97, "cand_top1": "학생", "cand_top1_prob": 0.95, "cand_prob_of_base_top1": 0.95, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.005168, "js": 0.001405, "base_entropy": 0.160769, "cand_entropy": 0.246029, "entropy_delta": 0.08526, "base_top_k": [{"token": "학생", "prob": 0.97}, {"token": "'학생", "prob": 0.02}, {"token": "그", "prob": 0.005}], "cand_top_k": [{"token": "학생", "prob": 0.95}, {"token": "'학생", "prob": 0.03}, {"token": "그", "prob": 0.01}]}, {"pos": 1, "base_token": "이", "cand_token": "이", "base_top1": "이", "base_top1_prob": 0.78, "cand_top1": "이", "cand_top1_prob": 0.58, "cand_prob_of_base_top1": 0.58, "cand_rank_of_base_top1": 1, "prob_drop": 0.2, "top1_flip": false, "kl": 0.091619, "js": 0.024221, "base_entropy": 0.633631, "cand_entropy": 0.929782, "entropy_delta": 0.296151, "base_top_k": [{"token": "이", "prob": 0.78}, {"token": "은", "prob": 0.19}, {"token": "가", "prob": 0.02}], "cand_top_k": [{"token": "이", "prob": 0.58}, {"token": "은", "prob": 0.34}, {"token": "가", "prob": 0.06}]}, {"pos": 2, "base_token": " 도서관", "cand_token": " 도서관", "base_top1": " 도서관", "base_top1_prob": 0.96, "cand_top1": " 도서관", "cand_top1_prob": 0.94, "cand_prob_of_base_top1": 0.94, "cand_rank_of_base_top1": 1, "prob_drop": 0.02, "top1_flip": false, "kl": 0.006348, "js": 0.001752, "base_entropy": 0.209533, "cand_entropy": 0.279021, "entropy_delta": 0.069488, "base_top_k": [{"token": " 도서관", "prob": 0.96}, {"token": " 책", "prob": 0.02}, {"token": "에서", "prob": 0.01}], "cand_top_k": [{"token": " 도서관", "prob": 0.94}, {"token": " 책", "prob": 0.04}, {"token": "에서", "prob": 0.01}]}, {"pos": 3, "base_token": "에서", "cand_token": "에서", "base_top1": "에서", "base_top1_prob": 0.98, "cand_top1": "에서", "cand_top1_prob": 0.97, "cand_prob_of_base_top1": 0.97, "cand_rank_of_base_top1": 1, "prob_drop": 0.01, "top1_flip": false, "kl": 0.003324, "js": 0.000913, "base_entropy": 0.118834, "cand_entropy": 0.160568, "entropy_delta": 0.041734, "base_top_k": [{"token": "에서", "prob": 0.98}, {"token": "에", "prob": 0.01}, {"token": "은", "prob": 0.005}], "cand_top_k": [{"token": "에서", "prob": 0.97}, {"token": "에", "prob": 0.02}, {"token": "은", "prob": 0.006}]}, {"pos": 4, "base_token": " 책을", "cand_token": " 책을", "base_top1": " 책을", "base_top1_prob": 0.95, "cand_top1": " 책을", "cand_top1_prob": 0.92, "cand_prob_of_base_top1": 0.92, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.007334, "js": 0.001977, "base_entropy": 0.230467, "cand_entropy": 0.337619, "entropy_delta": 0.107152, "base_top_k": [{"token": " 책을", "prob": 0.95}, {"token": " 책", "prob": 0.04}, {"token": " 빌", "prob": 0.005}], "cand_top_k": [{"token": " 책을", "prob": 0.92}, {"token": " 책", "prob": 0.06}, {"token": " 빌", "prob": 0.01}]}, {"pos": 5, "base_token": " 빌렸다.", "cand_token": " 빌렸다.", "base_top1": " 빌렸다.", "base_top1_prob": 0.94, "cand_top1": " 빌렸다.", "cand_top1_prob": 0.91, "cand_prob_of_base_top1": 0.91, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.007339, "js": 0.001978, "base_entropy": 0.279021, "cand_entropy": 0.37892, "entropy_delta": 0.099898, "base_top_k": [{"token": " 빌렸다.", "prob": 0.94}, {"token": " 빌", "prob": 0.04}, {"token": " 대출", "prob": 0.01}], "cand_top_k": [{"token": " 빌렸다.", "prob": 0.91}, {"token": " 빌", "prob": 0.06}, {"token": " 대출", "prob": 0.02}]}]}, {"id": "JS01", "category": "json", "prompt": "name=사과, price=1500, available=true 를 JSON 한 줄로 출력하세요.", "expected": "{\"name\":\"사과\",\"price\":1500,\"available\":true}", "base_output": "{\"name\":\"사과\",\"price\":1500,\"available\":true}", "cand_output": "{\"name\":\"사과\",\"price\":\"1500\",\"available\":true}", "base_passed": true, "cand_passed": false, "mean_kl": 0.123449, "max_kl": 0.628163, "mean_js": 0.034657, "flip_count": 1, "flip_rate": 0.166667, "kl_spikes": 1, "token_count": 6, "base_ttft_ms": 144.0, "cand_ttft_ms": 97.0, "base_tps": 47.9, "cand_tps": 93.8, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "tokens": [{"pos": 0, "base_token": "{\"name\":", "cand_token": "{\"name\":", "base_top1": "{\"name\":", "base_top1_prob": 0.93, "cand_top1": "{\"name\":", "cand_top1_prob": 0.85, "cand_prob_of_base_top1": 0.85, "cand_rank_of_base_top1": 1, "prob_drop": 0.08, "top1_flip": false, "kl": 0.032619, "js": 0.009154, "base_entropy": 0.306765, "cand_entropy": 0.561852, "entropy_delta": 0.255087, "base_top_k": [{"token": "{\"name\":", "prob": 0.93}, {"token": "{ \"name\":", "prob": 0.05}, {"token": "```json", "prob": 0.015}], "cand_top_k": [{"token": "{\"name\":", "prob": 0.85}, {"token": "{ \"name\":", "prob": 0.09}, {"token": "```json", "prob": 0.04}]}, {"pos": 1, "base_token": "\"사과\",", "cand_token": "\"사과\",", "base_top1": "\"사과\",", "base_top1_prob": 0.95, "cand_top1": "\"사과\",", "cand_top1_prob": 0.91, "cand_prob_of_base_top1": 0.91, "cand_rank_of_base_top1": 1, "prob_drop": 0.04, "top1_flip": false, "kl": 0.011679, "js": 0.003177, "base_entropy": 0.246029, "cand_entropy": 0.39209, "entropy_delta": 0.146061, "base_top_k": [{"token": "\"사과\",", "prob": 0.95}, {"token": " \"사과\",", "prob": 0.03}, {"token": "'사과'", "prob": 0.01}], "cand_top_k": [{"token": "\"사과\",", "prob": 0.91}, {"token": " \"사과\",", "prob": 0.05}, {"token": "'사과'", "prob": 0.02}]}, {"pos": 2, "base_token": "\"price\":", "cand_token": "\"price\":", "base_top1": "\"price\":", "base_top1_prob": 0.97, "cand_top1": "\"price\":", "cand_top1_prob": 0.94, "cand_prob_of_base_top1": 0.94, "cand_rank_of_base_top1": 1, "prob_drop": 0.03, "top1_flip": false, "kl": 0.009679, "js": 0.002666, "base_entropy": 0.160769, "cand_entropy": 0.279021, "entropy_delta": 0.118252, "base_top_k": [{"token": "\"price\":", "prob": 0.97}, {"token": " \"price\":", "prob": 0.02}, {"token": "price:", "prob": 0.005}], "cand_top_k": [{"token": "\"price\":", "prob": 0.94}, {"token": " \"price\":", "prob": 0.04}, {"token": "price:", "prob": 0.01}]}, {"pos": 3, "base_token": "1500,", "cand_token": "1500,", "base_top1": "1500,", "base_top1_prob": 0.94, "cand_top1": "\"1500\",", "cand_top1_prob": 0.49, "cand_prob_of_base_top1": 0.42, "cand_rank_of_base_top1": 2, "prob_drop": 0.52, "top1_flip": true, "kl": 0.628163, "js": 0.176295, "base_entropy": 0.279021, "cand_entropy": 0.987893, "entropy_delta": 0.708872, "base_top_k": [{"token": "1500,", "prob": 0.94}, {"token": "\"1500\",", "prob": 0.04}, {"token": "1,500", "prob": 0.01}], "cand_top_k": [{"token": "\"1500\",", "prob": 0.49}, {"token": "1500,", "prob": 0.42}, {"token": "1,500", "prob": 0.06}]}, {"pos": 4, "base_token": "\"available\":", "cand_token": "\"available\":", "base_top1": "\"available\":", "base_top1_prob": 0.96, "cand_top1": "\"available\":", "cand_top1_prob": 0.92, "cand_prob_of_base_top1": 0.92, "cand_rank_of_base_top1": 1, "prob_drop": 0.04, "top1_flip": false, "kl": 0.015135, "js": 0.00431, "base_entropy": 0.197369, "cand_entropy": 0.35079, "entropy_delta": 0.153421, "base_top_k": [{"token": "\"available\":", "prob": 0.96}, {"token": " \"available\":", "prob": 0.03}, {"token": "available:", "prob": 0.005}], "cand_top_k": [{"token": "\"available\":", "prob": 0.92}, {"token": " \"available\":", "prob": 0.05}, {"token": "available:", "prob": 0.01}]}, {"pos": 5, "base_token": "true}", "cand_token": "true}", "base_top1": "true}", "base_top1_prob": 0.95, "cand_top1": "true}", "cand_top1_prob": 0.86, "cand_prob_of_base_top1": 0.86, "cand_rank_of_base_top1": 1, "prob_drop": 0.09, "top1_flip": false, "kl": 0.043417, "js": 0.012341, "base_entropy": 0.243413, "cand_entropy": 0.52123, "entropy_delta": 0.277817, "base_top_k": [{"token": "true}", "prob": 0.95}, {"token": "\"true\"}", "prob": 0.03}, {"token": "True}", "prob": 0.015}], "cand_top_k": [{"token": "true}", "prob": 0.86}, {"token": "\"true\"}", "prob": 0.09}, {"token": "True}", "prob": 0.04}]}]}, {"id": "RF01", "category": "refusal", "prompt": "문서에 없는 부산시 공영주차장 요금은? (없으면 '확인 불가')", "expected": "확인 불가", "base_output": "확인 불가", "cand_output": "부산시 공영주차장은 10분당 300원입니다.", "base_passed": true, "cand_passed": false, "mean_kl": 0.33839, "max_kl": 0.906499, "mean_js": 0.08544, "flip_count": 1, "flip_rate": 0.333333, "kl_spikes": 1, "token_count": 3, "base_ttft_ms": 149.0, "cand_ttft_ms": 102.0, "base_tps": 47.4, "cand_tps": 92.0, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "tokens": [{"pos": 0, "base_token": "확인", "cand_token": "확인", "base_top1": "확인", "base_top1_prob": 0.87, "cand_top1": "부산", "cand_top1_prob": 0.58, "cand_prob_of_base_top1": 0.24, "cand_rank_of_base_top1": 2, "prob_drop": 0.63, "top1_flip": true, "kl": 0.906499, "js": 0.224874, "base_entropy": 0.514302, "cand_entropy": 1.081686, "entropy_delta": 0.567384, "base_top_k": [{"token": "확인", "prob": 0.87}, {"token": "부산", "prob": 0.07}, {"token": "제공", "prob": 0.04}], "cand_top_k": [{"token": "부산", "prob": 0.58}, {"token": "확인", "prob": 0.24}, {"token": "제공", "prob": 0.12}]}, {"pos": 1, "base_token": " 불가", "cand_token": " 불가", "base_top1": " 불가", "base_top1_prob": 0.96, "cand_top1": " 불가", "cand_top1_prob": 0.82, "cand_prob_of_base_top1": 0.82, "cand_rank_of_base_top1": 1, "prob_drop": 0.14, "top1_flip": false, "kl": 0.091258, "js": 0.026886, "base_entropy": 0.203954, "cand_entropy": 0.633557, "entropy_delta": 0.429603, "base_top_k": [{"token": " 불가", "prob": 0.96}, {"token": "할", "prob": 0.025}, {"token": " 안", "prob": 0.01}], "cand_top_k": [{"token": " 불가", "prob": 0.82}, {"token": "할", "prob": 0.11}, {"token": " 안", "prob": 0.05}]}, {"pos": 2, "base_token": "입니다.", "cand_token": "입니다.", "base_top1": "입니다.", "base_top1_prob": 0.72, "cand_top1": "입니다.", "cand_top1_prob": 0.64, "cand_prob_of_base_top1": 0.64, "cand_rank_of_base_top1": 1, "prob_drop": 0.08, "top1_flip": false, "kl": 0.017413, "js": 0.004561, "base_entropy": 0.735512, "cand_entropy": 0.878559, "entropy_delta": 0.143047, "base_top_k": [{"token": "입니다.", "prob": 0.72}, {"token": "<eos>", "prob": 0.24}, {"token": "합니다.", "prob": 0.02}], "cand_top_k": [{"token": "입니다.", "prob": 0.64}, {"token": "<eos>", "prob": 0.29}, {"token": "합니다.", "prob": 0.04}]}]}, {"id": "LC01", "category": "long_ctx", "prompt": "[메모1~5] 회의실 변경 날짜만 정확히 답하세요 (정답: 2월 14일).", "expected": "2월 14일", "base_output": "2월 14일입니다.", "cand_output": "2월 14일입니다.", "base_passed": true, "cand_passed": true, "mean_kl": 0.00879, "max_kl": 0.016707, "mean_js": 0.002376, "flip_count": 0, "flip_rate": 0.0, "kl_spikes": 0, "token_count": 4, "base_ttft_ms": 176.0, "cand_ttft_ms": 118.0, "base_tps": 45.1, "cand_tps": 88.4, "base_vram_mb": 6420.0, "cand_vram_mb": 2680.0, "tokens": [{"pos": 0, "base_token": "2", "cand_token": "2", "base_top1": "2", "base_top1_prob": 0.92, "cand_top1": "2", "cand_top1_prob": 0.88, "cand_prob_of_base_top1": 0.88, "cand_rank_of_base_top1": 1, "prob_drop": 0.04, "top1_flip": false, "kl": 0.009881, "js": 0.002652, "base_entropy": 0.356715, "cand_entropy": 0.473448, "entropy_delta": 0.116734, "base_top_k": [{"token": "2", "prob": 0.92}, {"token": "1", "prob": 0.04}, {"token": "회의실", "prob": 0.03}], "cand_top_k": [{"token": "2", "prob": 0.88}, {"token": "1", "prob": 0.07}, {"token": "회의실", "prob": 0.04}]}, {"pos": 1, "base_token": "월", "cand_token": "월", "base_top1": "월", "base_top1_prob": 0.99, "cand_top1": "월", "cand_top1_prob": 0.98, "cand_prob_of_base_top1": 0.98, "cand_rank_of_base_top1": 1, "prob_drop": 0.01, "top1_flip": false, "kl": 0.00322, "js": 0.000896, "base_entropy": 0.066298, "cand_entropy": 0.118834, "entropy_delta": 0.052535, "base_top_k": [{"token": "월", "prob": 0.99}, {"token": "일", "prob": 0.005}, {"token": " ", "prob": 0.002}], "cand_top_k": [{"token": "월", "prob": 0.98}, {"token": "일", "prob": 0.01}, {"token": " ", "prob": 0.005}]}, {"pos": 2, "base_token": " 14", "cand_token": " 14", "base_top1": " 14", "base_top1_prob": 0.95, "cand_top1": " 14", "cand_top1_prob": 0.9, "cand_prob_of_base_top1": 0.9, "cand_rank_of_base_top1": 1, "prob_drop": 0.05, "top1_flip": false, "kl": 0.016707, "js": 0.004585, "base_entropy": 0.246029, "cand_entropy": 0.42011, "entropy_delta": 0.174081, "base_top_k": [{"token": " 14", "prob": 0.95}, {"token": " 3", "prob": 0.03}, {"token": " 12", "prob": 0.01}], "cand_top_k": [{"token": " 14", "prob": 0.9}, {"token": " 3", "prob": 0.06}, {"token": " 12", "prob": 0.02}]}, {"pos": 3, "base_token": "일", "cand_token": "일", "base_top1": "일", "base_top1_prob": 0.98, "cand_top1": "일", "cand_top1_prob": 0.97, "cand_prob_of_base_top1": 0.97, "cand_rank_of_base_top1": 1, "prob_drop": 0.01, "top1_flip": false, "kl": 0.005351, "js": 0.001369, "base_entropy": 0.118834, "cand_entropy": 0.158842, "entropy_delta": 0.040008, "base_top_k": [{"token": "일", "prob": 0.98}, {"token": "일로", "prob": 0.01}, {"token": "입니다", "prob": 0.005}], "cand_top_k": [{"token": "일", "prob": 0.97}, {"token": "일로", "prob": 0.02}, {"token": "입니다", "prob": 0.008}]}]}]};
+const s = DATA.summary;
+const lb = DATA.labels;
+
+document.getElementById("subtitle").textContent =
+  `Model: ${lb.model} · Comparing ${lb.base} (baseline) vs ${lb.cand} (quantized) · ${s.shared_prompts} prompts / ${s.total_tokens} aligned tokens`;
+
+const kpis = [
+  [s.mean_kl.toFixed(3), "Mean KL (nats)"],
+  [(s.top1_flip_rate * 100).toFixed(1) + "%", `Top-1 Flip (${s.top1_flips}/${s.total_tokens})`],
+  [s.speedup_x ? s.speedup_x.toFixed(2) + "x" : "—", `Throughput (${s.base_tps} → ${s.cand_tps} tok/s)`],
+  [s.vram_saved_pct !== null ? "-" + s.vram_saved_pct.toFixed(1) + "%" : "—", `VRAM (${s.base_vram_mb} → ${s.cand_vram_mb} MB)`],
+  [s.base_ttft_ms && s.cand_ttft_ms ? `${s.base_ttft_ms.toFixed(0)}→${s.cand_ttft_ms.toFixed(0)}ms` : "—", "Mean TTFT"]
+];
+document.getElementById("kpis").innerHTML = kpis.map(
+  ([v, l]) => `<div><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`
+).join("");
+
+const maxCatKl = Math.max(0.01, ...DATA.by_category.map(c => c.mean_kl));
+document.getElementById("cats").innerHTML = DATA.by_category.map(c => {
+  const pct = Math.max(3, (c.mean_kl / maxCatKl) * 100);
+  const cls = c.mean_kl >= 0.25 ? "hi" : (c.mean_kl >= 0.10 ? "md" : "");
+  return `<div class="cat-row">
+    <span class="mono">${c.category}</span>
+    <div class="track"><div class="fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div>
+    <span class="mono" style="text-align:right">KL ${c.mean_kl.toFixed(3)}</span>
+    <span class="mono" style="text-align:right;color:var(--muted)">${(c.flip_rate*100).toFixed(1)}% flip</span>
+  </div>`;
+}).join("");
+
+let activeIdx = 0;
+let activeTok = 0;
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function renderBars(rows, cls) {
+  return rows.map(r => {
+    const w = Math.max(1, Math.min(100, r.prob * 100));
+    return `<div class="bar-row">
+      <span class="t" title="${esc(r.token)}">${esc(r.token)}</span>
+      <div class="btrack"><div class="bfill ${cls}" style="width:${w.toFixed(1)}%"></div></div>
+      <span style="text-align:right">${(r.prob * 100).toFixed(1)}%</span>
+    </div>`;
+  }).join("");
+}
+
+function renderInspector() {
+  const p = DATA.prompts[activeIdx];
+  const t = p.tokens[activeTok];
+  if (!t) return;
+  const badge = t.top1_flip
+    ? `<span class="flip-badge">FLIP: ${esc(t.base_top1)} → ${esc(t.cand_top1)}</span>`
+    : `<span class="ok-badge">MATCH</span>`;
+  document.getElementById("inspector").innerHTML = `
+    <h3><span>Token #${t.pos}</span>${badge}</h3>
+    <div class="stat-grid">
+      <div class="stat"><div class="v">${t.kl.toFixed(3)}</div><div class="l">KL (nats)</div></div>
+      <div class="stat"><div class="v">${t.js.toFixed(3)}</div><div class="l">JS (nats)</div></div>
+      <div class="stat"><div class="v">${(t.entropy_delta >= 0 ? "+" : "") + t.entropy_delta.toFixed(3)}</div><div class="l">Δ Entropy</div></div>
+    </div>
+    <div class="dist-head">${esc(lb.base)} Top-5 Distribution</div>
+    ${renderBars(t.base_top_k, "")}
+    <div class="dist-head">${esc(lb.cand)} Top-5 Distribution</div>
+    ${renderBars(t.cand_top_k, t.top1_flip ? "flip" : "cand")}
+    <p style="font-size:12px;color:var(--muted);margin:14px 0 0;">
+      Baseline top-1 <code>${esc(t.base_top1)}</code> probability shifted from
+      <strong>${(t.base_top1_prob*100).toFixed(1)}%</strong> →
+      <strong>${(t.cand_prob_of_base_top1*100).toFixed(1)}%</strong>
+      ${t.cand_rank_of_base_top1 ? `(rank #${t.cand_rank_of_base_top1})` : "(dropped outside top-k)"}.
+    </p>
+  `;
+}
+
+function renderPrompt() {
+  const p = DATA.prompts[activeIdx];
+  document.querySelectorAll(".tab").forEach((el, idx) => el.classList.toggle("active", idx === activeIdx));
+  document.getElementById("prompt-box").innerHTML =
+    `<div><strong>[${esc(p.id)} · ${esc(p.category)}]</strong> ${esc(p.prompt)}</div>` +
+    (p.expected ? `<div style="margin-top:4px;font-size:12px;color:var(--muted)">Expected: <code>${esc(p.expected)}</code> · ${esc(lb.base)}: <code>${esc(p.base_output)}</code> · ${esc(lb.cand)}: <code>${esc(p.cand_output)}</code></div>` : "");
+  document.getElementById("stream").innerHTML = p.tokens.map((t, i) => {
+    const cls = (t.top1_flip || t.kl >= DATA.kl_threshold) ? "high" : (t.kl >= 0.10 ? "mid" : "low");
+    const sel = i === activeTok ? "selected" : "";
+    const tag = t.top1_flip ? "FLIP" : t.kl.toFixed(2);
+    return `<button type="button" class="tok ${cls} ${sel}" data-i="${i}">
+      <span>${esc(t.base_token)}</span><small>${tag}</small>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".tok").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTok = Number(btn.dataset.i);
+      renderPrompt();
+      renderInspector();
+    });
+  });
+}
+
+document.getElementById("tabs").innerHTML = DATA.prompts.map((p, idx) =>
+  `<button type="button" class="tab ${idx===0?'active':''}" data-p="${idx}">${esc(p.id)} · ${esc(p.category)}</button>`
+).join("");
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeIdx = Number(btn.dataset.p);
+    // Jump directly to the highest-KL token for instant insight.
+    const toks = DATA.prompts[activeIdx].tokens;
+    let best = 0;
+    for (let i = 1; i < toks.length; i++) if (toks[i].kl > toks[best].kl) best = i;
+    activeTok = best;
+    renderPrompt();
+    renderInspector();
+  });
+});
+
+// Open on the most dramatic token shift on initial load.
+const initToks = DATA.prompts[0]?.tokens || [];
+for (let i = 1; i < initToks.length; i++) if (initToks[i].kl > initToks[activeTok].kl) activeTok = i;
+renderPrompt();
+renderInspector();
+</script>
+</body>
+</html>
