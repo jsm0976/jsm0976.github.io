@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>rubric 제작기 — Seongmin Jang</title>
   <meta name="description" content="대회용 채점 스크립트 grade.py를 무의존성 RAG 평가·진단 툴킷 rubric(v0.2.0)으로 독립시키며 실제 2,500문항에서 잡아낸 것들.">
+  <meta property="og:title" content="grade.py를 범용 RAG 평가 툴킷 rubric으로 독립시키기까지">
+  <meta property="og:description" content="2,500문항 재검증에서 잡아낸 8.7 pp Precision 차이, 한국어 산술 파싱 버그 3건, soft-refusal 패턴과 장애 버스트.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jsm0976.github.io/posts/rubric.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -153,7 +158,11 @@ while i &lt; len(tokens):
 
     <div style="margin-top:40px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.88rem;">
       <a href="../index.html#writing">← 목록으로</a>
-      <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">GitHub (jsm0976/rubric)</a>
+      <span style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../demos/rubric-diff.html" target="_blank" rel="noopener">A/B Diff 데모</a>
+        <a href="../demos/rubric-score.html" target="_blank" rel="noopener">Score 데모</a>
+        <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">GitHub (jsm0976/rubric)</a>
+      </span>
     </div>
   </main>
 

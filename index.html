@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seongmin Jang (장성민)</title>
   <meta name="description" content="장성민(연세대학교 미래캠퍼스 소프트웨어학부) — AI 시스템, 법령 RAG 평가, EEG BCI, 의료 데이터 분석.">
+  <meta property="og:title" content="Seongmin Jang (장성민)">
+  <meta property="og:description" content="실제 환경에서 틀리지 않는 AI 시스템을 설계하고 검증합니다. 법률 RAG, 뇌파(EEG) 제어, 의료 데이터(OMOP-CDM · PHR).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jsm0976.github.io/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,12 +225,17 @@
           <article class="subproject-item" data-category="rag">
             <div class="subproject-head">
               <h3><a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">rubric</a></h3>
-              <span class="row-date">v0.2 · 2026.12</span>
+              <span class="row-date">v0.3 · 2026.12</span>
             </div>
-            <p data-ko="Fact Law에서 겪은 평가 문제를 외부 의존성 없는 범용 Python 패키지로 독립시킨 RAG 평가 툴킷. 다중 인용 스타일(kr-legal · section · exact), strict/soft precision 분리, 산술 검산, 실패 원인 진단(diagnose), 독립형 HTML A/B diff 리포트 지원 (2,500q 실측 검증, 11개 테스트·CI 통과)." data-en="Zero-dependency Python RAG evaluation toolkit extracted from Fact Law: pluggable citation styles (kr-legal, section, exact), strict vs. soft precision, safe arithmetic auditing, failure-mode diagnostics, and standalone HTML A/B diffs (verified on 2,500 real outputs, 11 tests + CI).">
-              Fact Law에서 겪은 평가 문제를 외부 의존성 없는 범용 Python 패키지로 독립시킨 RAG 평가 툴킷. 다중 인용 스타일(kr-legal · section · exact), strict/soft precision 분리, 산술 검산, 실패 원인 진단(diagnose), 독립형 HTML A/B diff 리포트 지원 (2,500q 실측 검증, 11개 테스트·CI 통과).
+            <p data-ko="Fact Law에서 겪은 평가 문제를 외부 의존성 없는 범용 Python 패키지로 독립시킨 RAG 평가 툴킷. 다중 인용 스타일(kr-legal · section · exact), strict/soft precision 분리, 산술 검산, 실패 진단(diagnose), 독립형 HTML A/B diff, CI 회귀 게이트 지원 (2,500q 검증, 12개 테스트·CI 통과)." data-en="Zero-dependency Python RAG evaluation toolkit extracted from Fact Law: pluggable citation styles (kr-legal, section, exact), strict vs. soft precision, safe arithmetic auditing, failure diagnostics, standalone HTML A/B diffs, and CI regression gates (verified on 2,500 real outputs, 12 tests + CI).">
+              Fact Law에서 겪은 평가 문제를 외부 의존성 없는 범용 Python 패키지로 독립시킨 RAG 평가 툴킷. 다중 인용 스타일(kr-legal · section · exact), strict/soft precision 분리, 산술 검산, 실패 진단(diagnose), 독립형 HTML A/B diff, CI 회귀 게이트 지원 (2,500q 검증, 12개 테스트·CI 통과).
             </p>
-            <p class="meta-line">Python (stdlib) · CLI · GitHub Actions · MIT · <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">github.com/jsm0976/rubric</a></p>
+            <p class="meta-line">
+              <a href="https://github.com/jsm0976/rubric" target="_blank" rel="noopener">GitHub</a> ·
+              <a href="demos/rubric-diff.html" target="_blank" rel="noopener">A/B Diff Demo</a> ·
+              <a href="demos/rubric-score.html" target="_blank" rel="noopener">Score Demo</a> ·
+              <a href="posts/rubric.html" data-ko="제작기" data-en="Write-up">제작기</a>
+            </p>
           </article>
 
           <article class="subproject-item" data-category="app rag">
@@ -248,17 +258,6 @@
               모바일프로그래밍 Android/Kotlin 식사 메뉴 추천 앱. APK 빌드와 시연 영상까지 마쳤고, 이미지·메뉴 편집·추천 이유·예외 처리 등 개선 항목 반영 예정.
             </p>
             <p class="meta-line">Kotlin · Android</p>
-          </article>
-
-          <article class="subproject-item" data-category="bci">
-            <div class="subproject-head">
-              <h3 data-ko="의료비 시계열 DTW 분석" data-en="DTW Medical Cost Analysis">의료비 시계열 DTW 분석</h3>
-              <span class="row-date">2026.07</span>
-            </div>
-            <p data-ko="AI기반건강보험빅데이터분석 팀 프로젝트. SAS 전처리 + Python DTW 시계열 분석. 데이터 비식별·저작권 확인 후 코드와 요약만 선별 공개 예정." data-en="AI-based Health Insurance Big Data Analytics team project (SAS preprocessing + Python DTW). Code/summary to be curated after license check.">
-              AI기반건강보험빅데이터분석 팀 프로젝트. SAS 전처리 + Python DTW 시계열 분석. 데이터 비식별·저작권 확인 후 코드와 요약만 선별 공개 예정.
-            </p>
-            <p class="meta-line">SAS · Python · DTW</p>
           </article>
         </div>
       </div>
