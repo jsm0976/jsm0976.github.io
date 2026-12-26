@@ -299,7 +299,7 @@
           </tbody>
         </table>
       </div>
-      <p>TestSet 3의 <strong>중앙값(<code>p50</code>)은 <code>5.05s</code></strong>로 오히려 가장 빨랐습니다. 단 <strong>10건(2%)의 꼬리 지연</strong>이 1시간 넘게 멈추면서 평균을 10배로 끌어올린 것이었습니다. 이 숫자를 본 뒤에야 429 세마포어(<code>MAX_CONCURRENCY=24</code>), 질문 임베딩 디스크 캐시(<code>EMBED_CACHE_MAX=2000</code>), <code>loadtest.py</code>, 타임아웃 폴백을 서둘러 붙였습니다.</p>
+      <p>TestSet 3의 <strong>중앙값(<code>p50</code>)은 <code>5.05s</code></strong>로 오히려 가장 빨랐습니다. 단 <strong>10건(2%)의 꼬리 지연</strong>이 1시간 넘게 멈추면서 평균을 10배로 끌어올린 것이었습니다. 원인을 따라가 보니 Upstage 전용 <code>groundedness-check</code> 서비스 종료(<code>400</code>), OpenAI SDK 기본 타임아웃(<code>600s</code>), 재시도 조건의 <code>"timed out"</code> 누락이 겹쳐 있었고, <code>solar-pro4</code> 문장별 검증(<code>reason</code>을 <code>verdict</code> 앞에 배치)·20s/28s 타임아웃 폴백·429 세마포어(<code>MAX_CONCURRENCY=24</code>)·디스크 캐시(<code>EMBED_CACHE_MAX=2000</code>)로 전환했습니다. 또한 법제처 원문 별표 3 제목 오타(<code>제21제2항 관련</code>, ‘조’ 누락)를 허용하도록 매핑 정규식을 고치고 역참조 그래프(<code>63노드·74엣지</code>)를 붙여, TestSet 3 <code>조항결합</code> Recall을 <code>0.8367 → 0.9233</code>(<code>+8.66%p</code>)으로 끌어올렸습니다.</p>
 
       <h3>실제 벤치마크에서 본 대표 사례 3건</h3>
       <div class="case-list">
