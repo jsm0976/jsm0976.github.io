@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>facet Matrix — Korean LLM Quantization Comparison</title>
+<style>
+  :root {
+    --bg: #faf9f6; --surface: #fff; --sub: #f2f0ec; --border: #e4e1db;
+    --text: #181816; --text-sub: #4a4843; --muted: #76726a;
+    --navy: #1d3557; --teal: #1e6b52; --amber: #b45309; --red: #a63434;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14.5px/1.55 var(--sans); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 34px 22px 60px; }
+  .kicker { font: 600 11.5px/1 var(--mono); color: var(--navy); letter-spacing: .08em; text-transform: uppercase; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 8px 0 6px; font-size: 26px; letter-spacing: -.025em; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 13.5px; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-link {
+    font: 500 12px/1 var(--mono); color: var(--navy); text-decoration: none;
+    border: 1px solid var(--border); background: var(--surface); padding: 7px 11px; border-radius: 5px;
+  }
+  .btn-link:hover { border-color: var(--navy); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+    padding: 18px 20px; margin-bottom: 20px; overflow-x: auto;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { margin: 0; font-size: 14.5px; color: var(--navy); }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--bg); }
+  .toggle button {
+    border: 0; background: transparent; padding: 5px 10px; font: 500 11.5px/1 var(--mono);
+    color: var(--text-sub); cursor: pointer;
+  }
+  .toggle button.active { background: var(--navy); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { font: 600 11.5px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: var(--bg); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr:last-child td { border-bottom: 0; }
+  .heat-cell { text-align: center; font-family: var(--mono); font-weight: 600; border-radius: 4px; }
+  .mono { font-family: var(--mono); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
+  .tax-row { display: grid; grid-template-columns: 155px minmax(0, 1fr) 54px 52px; gap: 10px; align-items: center; margin: 7px 0; font-size: 12.5px; }
+  .track { height: 9px; background: var(--sub); border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; background: var(--navy); border-radius: 2px; }
+  .tag { font: 600 10.5px/1 var(--mono); padding: 3px 6px; border-radius: 3px; background: var(--sub); color: var(--text-sub); }
+  .spike-link { color: var(--navy); font-weight: 600; text-decoration: none; }
+  .spike-link:hover { text-decoration: underline; }
+  .foot { margin-top: 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="kicker">facet · cross-model matrix dashboard</div>
+      <h1>facet Matrix — Korean LLM Quantization Comparison</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="nav-links">
+      <a class="btn-link" href="https://jsm0976.github.io/" target="_blank" rel="noopener">Portfolio</a>
+      <a class="btn-link" href="https://github.com/jsm0976/facet" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Summary — Model × Precision</h2></div>
+    <table id="summary-table"></table>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>6-Axis Collapse Heatmap</h2>
+      <div class="toggle" id="metric-toggle">
+        <button type="button" data-m="mean_kl" class="active">Mean KL</button>
+        <button type="button" data-m="flip_rate">Top-1 Flip %</button>
+        <button type="button" data-m="acc_delta_pp">Free-Gen Acc Δ (pp)</button>
+      </div>
+    </div>
+    <table id="heat-table"></table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><h2>Top-1 Flip Taxonomy</h2><span class="mono" id="tax-total" style="font-size:12px;color:var(--muted)"></span></div>
+      <div id="tax-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Worst Token Flips Across All Runs</h2></div>
+      <table id="spikes-table"></table>
+    </div>
+  </div>
+
+  <p class="foot">Generated by <code>facet matrix</code> (pure Python stdlib, zero runtime dependencies) · Teacher-forced aligned KL/JS divergence paired with free-generation pass@1 accuracy.</p>
+</div>
+
+<script>
+const M = {"runs": [{"label": "EXAONE-3.5-2.4B-Instruct · INT8", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "int8", "source_file": "exaone-3-5-2-4b-instruct_v1_fp16_vs_int8.html", "shared_prompts": 180, "total_tokens": 3229, "mean_kl": 0.023405, "p95_kl": 0.085506, "max_kl": 2.352723, "top1_flips": 77, "top1_flip_rate": 0.023846, "base_vram_mb": 4643.7, "cand_vram_mb": 3266.5, "vram_saved_pct": 29.7, "base_acc": 0.778, "cand_acc": 0.789, "categories": {"arithmetic": {"mean_kl": 0.091689, "max_kl": 2.302275, "flip_rate": 0.099338, "base_acc": 0.36700000000000005, "cand_acc": 0.36700000000000005, "acc_delta_pp": 0.0}, "grammar": {"mean_kl": 0.044163, "max_kl": 2.352723, "flip_rate": 0.035115, "base_acc": 0.433, "cand_acc": 0.467, "acc_delta_pp": 3.4}, "long_ctx": {"mean_kl": 0.025352, "max_kl": 1.333901, "flip_rate": 0.03268, "base_acc": 0.9670000000000001, "cand_acc": 0.9670000000000001, "acc_delta_pp": 0.0}, "citation": {"mean_kl": 0.014538, "max_kl": 0.781674, "flip_rate": 0.019802, "base_acc": 0.9670000000000001, "cand_acc": 1.0, "acc_delta_pp": 3.3}, "refusal": {"mean_kl": 0.003983, "max_kl": 0.096341, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "json": {"mean_kl": 0.000732, "max_kl": 0.145559, "flip_rate": 0.001232, "base_acc": 0.9329999999999999, "cand_acc": 0.9329999999999999, "acc_delta_pp": 0.0}}}, {"label": "EXAONE-3.5-2.4B-Instruct · NF4", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "nf4", "source_file": "exaone-3-5-2-4b-instruct_v1_fp16_vs_nf4.html", "shared_prompts": 180, "total_tokens": 3229, "mean_kl": 0.152606, "p95_kl": 0.696138, "max_kl": 13.969173, "top1_flips": 202, "top1_flip_rate": 0.062558, "base_vram_mb": 4643.7, "cand_vram_mb": 2260.6, "vram_saved_pct": 51.3, "base_acc": 0.778, "cand_acc": 0.789, "categories": {"citation": {"mean_kl": 0.510217, "max_kl": 13.969173, "flip_rate": 0.081408, "base_acc": 0.9670000000000001, "cand_acc": 0.9670000000000001, "acc_delta_pp": 0.0}, "arithmetic": {"mean_kl": 0.451269, "max_kl": 6.690776, "flip_rate": 0.18543, "base_acc": 0.36700000000000005, "cand_acc": 0.36700000000000005, "acc_delta_pp": 0.0}, "long_ctx": {"mean_kl": 0.220234, "max_kl": 10.01602, "flip_rate": 0.084967, "base_acc": 0.9670000000000001, "cand_acc": 1.0, "acc_delta_pp": 3.3}, "grammar": {"mean_kl": 0.196945, "max_kl": 9.805371, "flip_rate": 0.062595, "base_acc": 0.433, "cand_acc": 0.5, "acc_delta_pp": 6.7}, "refusal": {"mean_kl": 0.081662, "max_kl": 1.302061, "flip_rate": 0.044444, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "json": {"mean_kl": 0.005229, "max_kl": 1.572413, "flip_rate": 0.003695, "base_acc": 0.9329999999999999, "cand_acc": 0.9, "acc_delta_pp": -3.3}}}, {"label": "Qwen2.5-3B-Instruct · INT8", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "int8", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_int8.html", "shared_prompts": 180, "total_tokens": 4056, "mean_kl": 0.144722, "p95_kl": 0.692676, "max_kl": 12.249161, "top1_flips": 281, "top1_flip_rate": 0.06928, "base_vram_mb": 5973.0, "cand_vram_mb": 3530.5, "vram_saved_pct": 40.9, "base_acc": 0.7440000000000001, "cand_acc": 0.6890000000000001, "categories": {"arithmetic": {"mean_kl": 0.251889, "max_kl": 6.19154, "flip_rate": 0.092199, "base_acc": 0.4, "cand_acc": 0.4, "acc_delta_pp": 0.0}, "grammar": {"mean_kl": 0.155072, "max_kl": 12.249161, "flip_rate": 0.116429, "base_acc": 0.467, "cand_acc": 0.467, "acc_delta_pp": 0.0}, "citation": {"mean_kl": 0.153843, "max_kl": 9.365425, "flip_rate": 0.075439, "base_acc": 0.9, "cand_acc": 0.8, "acc_delta_pp": -10.0}, "long_ctx": {"mean_kl": 0.134581, "max_kl": 12.248654, "flip_rate": 0.05296, "base_acc": 0.9670000000000001, "cand_acc": 0.9329999999999999, "acc_delta_pp": -3.4}, "json": {"mean_kl": 0.056805, "max_kl": 3.868096, "flip_rate": 0.038745, "base_acc": 0.733, "cand_acc": 0.5329999999999999, "acc_delta_pp": -20.0}, "refusal": {"mean_kl": 0.03059, "max_kl": 3.756546, "flip_rate": 0.017045, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}}}, {"label": "Qwen2.5-3B-Instruct · NF4", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "nf4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "shared_prompts": 180, "total_tokens": 4056, "mean_kl": 0.342488, "p95_kl": 1.629678, "max_kl": 16.047124, "top1_flips": 438, "top1_flip_rate": 0.107988, "base_vram_mb": 5973.0, "cand_vram_mb": 2191.6, "vram_saved_pct": 63.3, "base_acc": 0.7440000000000001, "cand_acc": 0.733, "categories": {"arithmetic": {"mean_kl": 0.808788, "max_kl": 16.047124, "flip_rate": 0.241135, "base_acc": 0.4, "cand_acc": 0.36700000000000005, "acc_delta_pp": -3.3}, "citation": {"mean_kl": 0.43131, "max_kl": 14.477295, "flip_rate": 0.098246, "base_acc": 0.9, "cand_acc": 0.9, "acc_delta_pp": 0.0}, "grammar": {"mean_kl": 0.339571, "max_kl": 15.691885, "flip_rate": 0.150065, "base_acc": 0.467, "cand_acc": 0.433, "acc_delta_pp": -3.4}, "long_ctx": {"mean_kl": 0.313809, "max_kl": 12.622359, "flip_rate": 0.109813, "base_acc": 0.9670000000000001, "cand_acc": 0.9670000000000001, "acc_delta_pp": 0.0}, "json": {"mean_kl": 0.138128, "max_kl": 8.232484, "flip_rate": 0.049815, "base_acc": 0.733, "cand_acc": 0.767, "acc_delta_pp": 3.4}, "refusal": {"mean_kl": 0.130558, "max_kl": 10.156428, "flip_rate": 0.045455, "base_acc": 1.0, "cand_acc": 0.9670000000000001, "acc_delta_pp": -3.3}}}], "categories": ["arithmetic", "citation", "grammar", "long_ctx", "json", "refusal"], "taxonomy": [{"tag": "lexical_other", "count": 590}, {"tag": "korean_particle", "count": 116}, {"tag": "digit_shift", "count": 111}, {"tag": "byte_fallback_garble", "count": 110}, {"tag": "markdown_format", "count": 32}, {"tag": "section_symbol", "count": 13}, {"tag": "eos_stop", "count": 12}, {"tag": "leading_whitespace", "count": 8}, {"tag": "numeric_punctuation", "count": 6}], "total_flips": 998, "top_spikes": [{"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "AR04", "category": "arithmetic", "expected": "16,800원", "pos": 2, "kl": 16.047, "base_top1": ",", "cand_top1": "6", "base_prob": 0.9969, "cand_prob": 0.478, "taxonomy": "numeric_punctuation"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "AR07", "category": "arithmetic", "expected": "43,000원", "pos": 1, "kl": 15.847, "base_top1": "9", "cand_top1": "2", "base_prob": 0.939, "cand_prob": 0.801, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "GR22", "category": "grammar", "expected": "금세", "pos": 4, "kl": 15.692, "base_top1": "어", "cand_top1": "금", "base_prob": 0.9787, "cand_prob": 0.9937, "taxonomy": "lexical_other"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "AR03", "category": "arithmetic", "expected": "10,700원", "pos": 0, "kl": 14.711, "base_top1": "3", "cand_top1": "1", "base_prob": 0.9178, "cand_prob": 0.5786, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "CI06", "category": "citation", "expected": "제7조 제3항", "pos": 10, "kl": 14.477, "base_top1": " �", "cand_top1": "근", "base_prob": 0.9983, "cand_prob": 0.0003, "taxonomy": "byte_fallback_garble"}, {"run": "EXAONE-3.5-2.4B-Instruct · NF4", "source_file": "exaone-3-5-2-4b-instruct_v1_fp16_vs_nf4.html", "id": "CI11", "category": "citation", "expected": "§4.3", "pos": 0, "kl": 13.969, "base_top1": "§", "cand_top1": "**", "base_prob": 0.8789, "cand_prob": 0.175, "taxonomy": "section_symbol"}, {"run": "EXAONE-3.5-2.4B-Instruct · NF4", "source_file": "exaone-3-5-2-4b-instruct_v1_fp16_vs_nf4.html", "id": "CI02", "category": "citation", "expected": "§2.3", "pos": 0, "kl": 13.512, "base_top1": "§", "cand_top1": "보관", "base_prob": 0.7239, "cand_prob": 0.4526, "taxonomy": "section_symbol"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "GR22", "category": "grammar", "expected": "금세", "pos": 57, "kl": 12.859, "base_top1": "야", "cand_top1": "'", "base_prob": 0.7208, "cand_prob": 0.7829, "taxonomy": "lexical_other"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "LC25", "category": "long_ctx", "expected": "250MB", "pos": 5, "kl": 12.622, "base_top1": " �", "cand_top1": "업", "base_prob": 0.9998, "cand_prob": 0.0, "taxonomy": "byte_fallback_garble"}, {"run": "Qwen2.5-3B-Instruct · NF4", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html", "id": "LC24", "category": "long_ctx", "expected": "동문 2번", "pos": 24, "kl": 12.329, "base_top1": "드리", "cand_top1": "진", "base_prob": 0.7597, "cand_prob": 0.8286, "taxonomy": "lexical_other"}, {"run": "Qwen2.5-3B-Instruct · INT8", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_int8.html", "id": "GR10", "category": "grammar", "expected": "버스로", "pos": 8, "kl": 12.249, "base_top1": " �", "cand_top1": "학교", "base_prob": 0.9999, "cand_prob": 0.0, "taxonomy": "byte_fallback_garble"}, {"run": "Qwen2.5-3B-Instruct · INT8", "source_file": "qwen2-5-3b-instruct_v1_fp16_vs_int8.html", "id": "LC13", "category": "long_ctx", "expected": "11월", "pos": 25, "kl": 12.249, "base_top1": " �", "cand_top1": "의", "base_prob": 0.9999, "cand_prob": 0.0004, "taxonomy": "byte_fallback_garble"}], "xray_links": {"exaone-3-5-2-4b-instruct_v1_fp16_vs_nf4.html": "https://jsm0976.github.io/demos/facet-xray.html", "qwen2-5-3b-instruct_v1_fp16_vs_nf4.html": "https://jsm0976.github.io/demos/facet-xray-qwen.html"}};
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtTok(raw) { return esc(raw).replace(/\n/g, "↵").replace(/ /g, "␣"); }
+
+document.getElementById("sub").textContent =
+  `${M.runs.length} quantized runs · ${M.categories.length} Korean diagnostic axes · ${M.total_flips.toLocaleString()} total top-1 flips analyzed`;
+
+document.getElementById("summary-table").innerHTML = `
+  <thead><tr>
+    <th>Run</th><th class="num">Tokens</th><th class="num">Mean KL</th><th class="num">p95 KL</th>
+    <th class="num">Max KL</th><th class="num">Top-1 Flip</th><th class="num">VRAM</th><th class="num">Free-Gen Acc</th>
+  </tr></thead>
+  <tbody>${M.runs.map(r => `<tr>
+    <td class="mono"><strong>${esc(r.label)}</strong></td>
+    <td class="num">${r.total_tokens.toLocaleString()}</td>
+    <td class="num">${r.mean_kl.toFixed(4)}</td>
+    <td class="num">${r.p95_kl.toFixed(4)}</td>
+    <td class="num" style="color:${r.max_kl>=10?'var(--red)':'inherit'};font-weight:700">${r.max_kl.toFixed(2)}</td>
+    <td class="num">${(r.top1_flip_rate*100).toFixed(2)}% (${r.top1_flips})</td>
+    <td class="num">${r.vram_saved_pct!==null ? `${Math.round(r.cand_vram_mb)} MB (-${r.vram_saved_pct}%)` : "—"}</td>
+    <td class="num">${r.base_acc!==null && r.cand_acc!==null ? `${(r.base_acc*100).toFixed(1)}% → ${(r.cand_acc*100).toFixed(1)}%` : "—"}</td>
+  </tr>`).join("")}</tbody>`;
+
+function cellColor(metric, val) {
+  if (val === null || val === undefined) return "background:#f6f5f2;color:var(--muted)";
+  if (metric === "acc_delta_pp") {
+    if (val <= -10) return "background:#f8d2d2;color:#7a1f1f";
+    if (val < 0) return "background:#fdecd8;color:#7a4408";
+    if (val > 0) return "background:#dff0e8;color:#14503d";
+    return "background:#f2f0ec;color:var(--text-sub)";
+  }
+  const hi = metric === "mean_kl" ? 0.55 : 0.20;
+  const ratio = Math.max(0, Math.min(1, val / hi));
+  if (ratio > 0.65) return "background:#f7cfcf;color:#7a1f1f";
+  if (ratio > 0.30) return "background:#fce9cf;color:#7a4408";
+  if (ratio > 0.08) return "background:#eef2f7;color:#1d3557";
+  return "background:#e8f3ee;color:#14503d";
+}
+
+function renderHeat(metric) {
+  const head = `<thead><tr><th>Axis</th>${M.runs.map(r => `<th class="num" style="text-align:center">${esc(r.label)}</th>`).join("")}</tr></thead>`;
+  const body = M.categories.map(cat => `<tr>
+    <td class="mono"><strong>${esc(cat)}</strong></td>
+    ${M.runs.map(r => {
+      const cell = r.categories[cat] || {};
+      const v = cell[metric];
+      let txt = "—";
+      if (v !== null && v !== undefined) {
+        if (metric === "mean_kl") txt = v.toFixed(4);
+        else if (metric === "flip_rate") txt = (v * 100).toFixed(2) + "%";
+        else txt = (v > 0 ? "+" : "") + v.toFixed(1) + " pp";
+      }
+      return `<td class="heat-cell" style="${cellColor(metric, v)}">${txt}</td>`;
+    }).join("")}
+  </tr>`).join("");
+  document.getElementById("heat-table").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+document.querySelectorAll("#metric-toggle button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#metric-toggle button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderHeat(btn.dataset.m);
+  });
+});
+renderHeat("mean_kl");
+
+const maxTax = Math.max(1, ...M.taxonomy.map(t => t.count));
+document.getElementById("tax-total").textContent = `${M.total_flips.toLocaleString()} flips`;
+document.getElementById("tax-bars").innerHTML = M.taxonomy.map(t => {
+  const pct = (t.count / maxTax) * 100;
+  const share = (t.count * 100 / Math.max(1, M.total_flips)).toFixed(1);
+  return `<div class="tax-row">
+    <span class="mono">${esc(t.tag)}</span>
+    <div class="track"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div>
+    <span class="mono" style="text-align:right">${t.count}</span>
+    <span class="mono" style="text-align:right;color:var(--muted)">${share}%</span>
+  </div>`;
+}).join("");
+
+document.getElementById("spikes-table").innerHTML = `
+  <thead><tr><th>Run</th><th>ID</th><th class="num">KL</th><th>Flip</th><th>Tag</th></tr></thead>
+  <tbody>${M.top_spikes.map(sp => {
+    const link = M.xray_links[sp.source_file];
+    const idHtml = link ? `<a class="spike-link" href="${esc(link)}#${encodeURIComponent(sp.id)}" target="_blank" rel="noopener">${esc(sp.id)}</a>` : esc(sp.id);
+    return `<tr>
+      <td class="mono" style="font-size:11.5px">${esc(sp.run)}</td>
+      <td class="mono">${idHtml}</td>
+      <td class="num" style="color:var(--red);font-weight:700">${sp.kl.toFixed(2)}</td>
+      <td class="mono" style="font-size:11.5px">${fmtTok(sp.base_top1)} → ${fmtTok(sp.cand_top1)}</td>
+      <td><span class="tag">${esc(sp.taxonomy)}</span></td>
+    </tr>`;
+  }).join("")}</tbody>`;
+</script>
+</body>
+</html>
