@@ -139,8 +139,8 @@
         { label: "EXAONE NF4 · cite", value: 0.510, color: "amber" },
         { label: "EXAONE NF4 · arith", value: 0.451, color: "amber" },
         { label: "Qwen NF4 · cite", value: 0.431, color: "" },
-        { label: "Qwen NF4 · grammar", value: 0.340, color: "" },
-        { label: "Qwen NF4 · long_ctx", value: 0.314, color: "" },
+        { label: "Qwen NF4 · gram", value: 0.340, color: "" },
+        { label: "Qwen NF4 · long", value: 0.314, color: "" },
         { label: "Qwen INT8 (avg)", value: 0.145, color: "muted" },
         { label: "EXAONE INT8 (avg)", value: 0.023, color: "teal" }
       ]
@@ -156,8 +156,8 @@
       rows: [
         { label: "Qwen NF4 · arith", value: 24.11, color: "amber" },
         { label: "EXAONE NF4 · arith", value: 18.54, color: "amber" },
-        { label: "Qwen NF4 · grammar", value: 15.01, color: "" },
-        { label: "Qwen NF4 · long_ctx", value: 10.98, color: "" },
+        { label: "Qwen NF4 · gram", value: 15.01, color: "" },
+        { label: "Qwen NF4 · long", value: 10.98, color: "" },
         { label: "Qwen NF4 (avg)", value: 10.80, color: "muted" },
         { label: "EXAONE NF4 (avg)", value: 6.26, color: "teal" },
         { label: "Qwen INT8 (avg)", value: 6.93, color: "" },
