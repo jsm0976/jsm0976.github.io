@@ -238,6 +238,60 @@
           </div>
         </article>
 
+        <!-- facet -->
+        <article class="project-flagship" data-category="rag bci">
+          <div class="project-top">
+            <div>
+              <h3 class="project-title">facet — <span data-ko="한국어 LLM 양자화 붕괴 분석기 &amp; X-ray" data-en="Korean LLM Quantization Collapse X-ray">한국어 LLM 양자화 붕괴 분석기 &amp; X-ray</span></h3>
+              <p class="project-subtitle" data-ko="단독 오픈소스 (MIT) · RTX 4070 SUPER 12GB 실측 (180q × 2모델) · 12개 테스트 &amp; CI" data-en="Solo OSS (MIT) · Measured on RTX 4070 SUPER 12GB (180q × 2 models) · 12 tests &amp; CI">단독 오픈소스 (MIT) · RTX 4070 SUPER 12GB 실측 (180q × 2모델) · 12개 테스트 &amp; CI</p>
+            </div>
+            <span class="project-status">v0.2.0 · 2026.12</span>
+          </div>
+
+          <div class="arch-line" aria-label="facet workflow">
+            <span>FP16 Baseline</span><span class="sep">→</span><span>INT8 / NF4 Free-Gen (pass@1)</span><span class="sep">→</span><span>Teacher-Forced (token_id)</span><span class="sep">→</span><span>KL / JS / Flip</span><span class="sep">→</span><span>Interactive X-ray HTML</span>
+          </div>
+
+          <div class="project-flagship-grid">
+            <div>
+              <ul class="bullet-list">
+                <li data-ko="180문항 한국어 6축 진단셋(산술·인용·조사/맞춤법·JSON·거부·장문) 직접 구축, teacher-forcing 시 저장된 token_id를 재사용해 BPE 드리프트 없는 1:1 토큰 정렬 보장." data-en="Authored a 180-prompt Korean 6-axis diagnostic suite; exact saved token_id teacher forcing eliminates BPE drift during FP16-vs-quant alignment.">
+                  180문항 한국어 6축 진단셋(산술·인용·조사/맞춤법·JSON·거부·장문) 직접 구축, teacher-forcing 시 저장된 token_id를 재사용해 BPE 드리프트 없는 1:1 토큰 정렬 보장.
+                </li>
+                <li data-ko="평균 정확도 착시 실증: EXAONE-3.5-2.4B는 FP16→NF4 평균 정답률이 77.8%→78.9%로 유지됐으나, CI11(§4.3)에서 KL이 13.97 nats까지 튀며 '§'(87.9%)가 Top-5 밖으로 이탈." data-en="Exposed hidden collapse: EXAONE-3.5-2.4B kept flat free-gen acc (77.8%→78.9%) under NF4, yet spiked to KL 13.97 nats on CI11 (§ 87.9% vanished from Top-5).">
+                  평균 정확도 착시 실증: EXAONE-3.5-2.4B는 FP16→NF4 평균 정답률이 77.8%→78.9%로 유지됐으나, CI11(§4.3)에서 KL이 13.97 nats까지 튀며 '§'(87.9%)가 Top-5 밖으로 이탈.
+                </li>
+                <li data-ko="모델 비교: INT8에서 Qwen2.5-3B가 EXAONE 대비 평균 KL 6.2배(0.1447 vs 0.0234) 높았고, free-gen JSON 정확도는 -20.0 pp(73.3%→53.3%) 하락해 NF4(76.7%)보다 크게 손실." data-en="Cross-model finding: under INT8, Qwen2.5-3B had 6.2× higher Mean KL than EXAONE (0.1447 vs 0.0234) and lost -20.0 pp JSON free-gen acc (73.3%→53.3%).">
+                  모델 비교: INT8에서 Qwen2.5-3B가 EXAONE 대비 평균 KL 6.2배(0.1447 vs 0.0234) 높았고, free-gen JSON 정확도는 -20.0 pp(73.3%→53.3%) 하락해 NF4(76.7%)보다 크게 손실.
+                </li>
+                <li data-ko="v0.3.0 대비 한·영 128문장 매칭 캘리브레이션 셋(누수 0건 검증) 내장 및 PyPI Trusted Publishing(facet-llm) 자동 배포 파이프라인 구축." data-en="Ships matched leak-free 128 KO / 128 EN calibration sets for v0.3.0 AWQ/GPTQ ablation and OIDC Trusted Publishing to PyPI (facet-llm).">
+                  v0.3.0 대비 한·영 128문장 매칭 캘리브레이션 셋(누수 0건 검증) 내장 및 PyPI Trusted Publishing(facet-llm) 자동 배포 파이프라인 구축.
+                </li>
+              </ul>
+              <p class="meta-line">Python 3.11+ (stdlib core) · PyTorch · Transformers 5.x · bitsandbytes · PyPI · GitHub Actions · MIT</p>
+              <div class="project-links">
+                <a href="https://pypi.org/project/facet-llm/" target="_blank" rel="noopener">PyPI (facet-llm)</a>
+                <a href="https://github.com/jsm0976/facet" target="_blank" rel="noopener">GitHub (jsm0976/facet)</a>
+                <a href="https://github.com/jsm0976/facet/releases/tag/v0.2.0" target="_blank" rel="noopener">v0.2.0 Release</a>
+                <a href="demos/facet-xray.html" target="_blank" rel="noopener" data-ko="EXAONE X-ray 데모 (180q)" data-en="EXAONE X-ray (180q)">EXAONE X-ray 데모 (180q)</a>
+                <a href="demos/facet-xray-qwen.html" target="_blank" rel="noopener" data-ko="Qwen X-ray 데모 (180q)" data-en="Qwen X-ray (180q)">Qwen X-ray 데모 (180q)</a>
+              </div>
+            </div>
+
+            <div class="metric-panel">
+              <div class="metric-panel-head">
+                <span class="metric-panel-title" data-ko="실측 결과 (RTX 4070 SUPER)" data-en="Measured (RTX 4070 SUPER)">실측 결과 (RTX 4070 SUPER)</span>
+                <div class="mini-toggle" role="tablist" aria-label="facet metric view">
+                  <button type="button" role="tab" aria-selected="true" class="active" data-facet-tab="kl">Mean KL</button>
+                  <button type="button" role="tab" aria-selected="false" data-facet-tab="flip">Top-1 Flip</button>
+                </div>
+              </div>
+              <div id="facet-bars" class="bar-chart"></div>
+              <p id="facet-chart-note" class="chart-note"></p>
+            </div>
+          </div>
+        </article>
+
         <!-- MI-Wheelchair-Control -->
         <article class="project-flagship" data-category="bci">
           <div class="project-top">

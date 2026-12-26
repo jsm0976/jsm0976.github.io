@@ -125,7 +125,48 @@
     }
   };
 
-  function renderBars(containerId, noteId, rows, noteText, scaleMax = 100) {
+  const FACET_DATA = {
+    kl: {
+      note: {
+        ko: "180문항 한국어 6축 실측 · EXAONE-3.5-2.4B (3,229 tok) vs Qwen2.5-3B (4,056 tok) — 낮을수록 안정적",
+        en: "180 Korean prompts · EXAONE-3.5-2.4B (3,229 tok) vs Qwen2.5-3B (4,056 tok) — lower is more stable"
+      },
+      scaleMax: 0.9,
+      unit: "",
+      decimals: 3,
+      rows: [
+        { label: "Qwen NF4 · arith", value: 0.809, color: "amber" },
+        { label: "EXAONE NF4 · cite", value: 0.510, color: "amber" },
+        { label: "EXAONE NF4 · arith", value: 0.451, color: "amber" },
+        { label: "Qwen NF4 · cite", value: 0.431, color: "" },
+        { label: "Qwen NF4 · grammar", value: 0.340, color: "" },
+        { label: "Qwen NF4 · long_ctx", value: 0.314, color: "" },
+        { label: "Qwen INT8 (avg)", value: 0.145, color: "muted" },
+        { label: "EXAONE INT8 (avg)", value: 0.023, color: "teal" }
+      ]
+    },
+    flip: {
+      note: {
+        ko: "FP16 대비 Top-1 토큰 역전 비율 (%) · EXAONE NF4 VRAM -51.3%, Qwen NF4 VRAM -63.3%",
+        en: "Top-1 token flip rate vs FP16 (%) · EXAONE NF4 VRAM -51.3%, Qwen NF4 VRAM -63.3%"
+      },
+      scaleMax: 28,
+      unit: "%",
+      decimals: 2,
+      rows: [
+        { label: "Qwen NF4 · arith", value: 24.11, color: "amber" },
+        { label: "EXAONE NF4 · arith", value: 18.54, color: "amber" },
+        { label: "Qwen NF4 · grammar", value: 15.01, color: "" },
+        { label: "Qwen NF4 · long_ctx", value: 10.98, color: "" },
+        { label: "Qwen NF4 (avg)", value: 10.80, color: "muted" },
+        { label: "EXAONE NF4 (avg)", value: 6.26, color: "teal" },
+        { label: "Qwen INT8 (avg)", value: 6.93, color: "" },
+        { label: "EXAONE INT8 (avg)", value: 2.38, color: "teal" }
+      ]
+    }
+  };
+
+  function renderBars(containerId, noteId, rows, noteText, scaleMax = 100, unit = "%", decimals = 2) {
     const container = document.getElementById(containerId);
     const noteEl = document.getElementById(noteId);
     if (!container) return;
@@ -139,7 +180,7 @@
           <div class="bar-track">
             <div class="bar-fill ${row.color}" style="width: ${pct.toFixed(1)}%"></div>
           </div>
-          <span class="bar-val">${row.value.toFixed(2)}%</span>
+          <span class="bar-val">${row.value.toFixed(decimals)}${unit}</span>
         </div>
       `;
     }).join("");
@@ -149,6 +190,7 @@
 
   let factlawTab = "citation";
   let rubricTab = "gap";
+  let facetTab = "kl";
   let eegTab = "acc";
 
   function updateCharts() {
@@ -156,6 +198,8 @@
     renderBars("factlaw-bars", "factlaw-chart-note", fl.rows, fl.note[currentLang], 100);
     const rb = RUBRIC_DATA[rubricTab];
     renderBars("rubric-bars", "rubric-chart-note", rb.rows, rb.note[currentLang], rb.scaleMax);
+    const fc = FACET_DATA[facetTab];
+    renderBars("facet-bars", "facet-chart-note", fc.rows, fc.note[currentLang], fc.scaleMax, fc.unit, fc.decimals);
     const eg = EEG_DATA[eegTab];
     renderBars("eeg-bars", "eeg-chart-note", eg.rows, eg.note[currentLang], eg.scaleMax);
   }
@@ -234,6 +278,20 @@
       btn.addEventListener("click", () => {
         rubricTab = btn.dataset.rubricTab;
         document.querySelectorAll("[data-rubric-tab]").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        updateCharts();
+      });
+    });
+
+    // facet metric tabs
+    document.querySelectorAll("[data-facet-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        facetTab = btn.dataset.facetTab;
+        document.querySelectorAll("[data-facet-tab]").forEach((b) => {
           b.classList.remove("active");
           b.setAttribute("aria-selected", "false");
         });
