@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>facet 제작·실측기 — Seongmin Jang</title>
+  <meta name="description" content="평균 정확도 뒤에 숨은 한국어 LLM 양자화 붕괴를 토큰 확률·<think>·Logit-Lens 단위로 뜯어본 facet(v2.0.1) 제작·실측 기록.">
+  <meta property="og:title" content="평균 점수는 괜찮은데 왜 실전에서 망가질까 — 한국어 LLM 양자화 X-ray facet(v2.0) 제작·실측기">
+  <meta property="og:description" content="EXAONE-3.5, Qwen2.5, Llama-3.2, Qwen3 4개 모델 패밀리 RTX 4070 SUPER 실측: KV-cache INT4 붕괴와 KIVI 복구, <think> 157× 비대칭, Logit-Lens 이중 RMSNorm 버그 해결, 무설치 브라우저 Playground.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jsm0976.github.io/posts/facet.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">Seongmin Jang</a>
+      <nav class="nav-links" aria-label="Post navigation">
+        <a href="../index.html#honors">수상·교육</a>
+        <a href="../index.html#projects">프로젝트</a>
+        <a href="../index.html#research">관심 분야</a>
+        <a href="../index.html#writing" class="active">글</a>
+        <a href="../index.html#cv">CV</a>
+      </nav>
+      <div class="header-controls">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <a class="article-back" href="../index.html#writing">← 목록으로 돌아가기</a>
+
+    <header class="article-header">
+      <div class="article-kicker">Open-Source Toolkit · facet v2.0.1</div>
+      <h1>평균 점수는 괜찮은데 왜 실전에서 망가질까 — 한국어 LLM 양자화 X-ray <code>facet</code> 제작·실측기</h1>
+      <p class="article-meta">
+        <span>2026-12-31</span>
+        <span>·</span>
+        <span>장성민 (<code>jsm0976</code>)</span>
+        <span>·</span>
+        <a href="https://github.com/jsm0976/facet" target="_blank" rel="noopener">jsm0976/facet</a>
+        <span>·</span>
+        <a href="https://pypi.org/project/facet-llm/" target="_blank" rel="noopener">PyPI (facet-llm)</a>
+        <span>·</span>
+        <a href="../demos/facet-playground.html" target="_blank" rel="noopener">무설치 Playground</a>
+      </p>
+    </header>
+
+    <article class="article-body">
+      <blockquote>
+        <strong>한 줄 요약:</strong> 평균 벤치마크가 평탄해도 양자화된 모델은 조항 기호(<code>§</code>)·JSON 닫는 괄호·조사·<code>&lt;think&gt;</code> 추론 사슬에서 조용히 깨집니다. <a href="https://github.com/jsm0976/facet" target="_blank" rel="noopener"><code>facet</code></a>은 FP16/BF16 대비 양자화 런을 <strong>토큰 확률(KL/JS·Top-1 Flip)과 레이어(Logit-Lens) 단위</strong>로 정렬·비교하는 제로 의존성 오픈소스 도구입니다. RTX 4070 SUPER 12GB에서 <strong>4개 모델 패밀리(<code>EXAONE-3.5</code>, <code>Qwen2.5</code>, <code>Llama-3.2</code>, <code>Qwen3</code>)</strong>를 실측하며 발견한 핵심 결과를 정리했습니다.
+      </blockquote>
+
+      <nav class="article-toc" aria-label="목차">
+        <strong>CONTENTS</strong>
+        <ol>
+          <li><a href="#f1">평균 정확도가 양자화 붕괴를 숨기는 방식</a></li>
+          <li><a href="#f2">4개 모델 패밀리 실측에서 드러난 5가지 발견</a></li>
+          <li><a href="#f3">Logit-Lens에서 잡아낸 이중 RMSNorm 버그</a></li>
+          <li><a href="#f4">제로 의존성 아키텍처와 무설치 브라우저 Playground</a></li>
+          <li><a href="#f5">솔직한 한계와 향후 과제</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="f1">1. 평균 정확도가 양자화 붕괴를 숨기는 방식</h2>
+      <p>처음 <code>EXAONE-3.5-2.4B-Instruct</code>를 180문항 한국어 6축 진단셋(산술·인용·조사/맞춤법·JSON·거부·장문)으로 평가했을 때, 겉으로 보이는 평균 정확도는 완벽해 보였습니다.</p>
+      <ul>
+        <li><code>FP16</code>: <strong>77.8%</strong> (140/180, 4,644 MB)</li>
+        <li><code>INT8</code>: <strong>78.9%</strong> (142/180, 3,267 MB, <code>-29.7%</code>)</li>
+        <li><code>NF4</code>: <strong>78.9%</strong> (142/180, 2,261 MB, <code>-51.3%</code>)</li>
+      </ul>
+      <p>하지만 토큰 확률 분포를 열어보니 <code>NF4</code>는 평균 KL이 <code>0.1526</code>이었고, 인용 문항 <code>CI11(§4.3)</code>에서 단일 토큰 KL이 <strong><code>13.9692 nats</code></strong>까지 치솟으며 <code>§</code> 기호(FP16 확률 87.9%)가 Top-5 밖으로 사라졌습니다. 평균 정확도가 1.1 pp 올라간 것처럼 보여도, 실제 프로덕션에서 조항 인용이나 JSON 파싱을 맡기면 특정 토큰이 조용히 망가지는 셈입니다.</p>
+      <p>이 문제를 정확히 측정하기 위해 <code>facet</code>은 자유 생성 텍스트를 나중에 다시 토크나이즈하지 않고, <strong>베이스라인이 생성한 <code>token_id</code>를 JSONL에 저장한 뒤 양자화 모델에 그대로 teacher-forcing</strong>해 BPE 드리프트와 바이트 폴백 오정렬 없는 1:1 KL/JS 발산을 계산합니다.</p>
+
+      <h2 id="f2">2. 4개 모델 패밀리 실측에서 드러난 5가지 발견</h2>
+      <p>모든 수치는 <strong>NVIDIA GeForce RTX 4070 SUPER 12GB</strong>(64GB RAM, Ryzen 7 7800X3D)에서 직접 측정했고 원본 리포트는 <a href="https://github.com/jsm0976/facet/blob/main/docs/benchmarks.md" target="_blank" rel="noopener"><code>docs/benchmarks.md</code></a>에 공개되어 있습니다.</p>
+
+      <h3>① KV-Cache <code>INT4</code>의 전면 붕괴와 KIVI+Sink 복구</h3>
+      <p>가중치 양자화보다 무서웠던 건 KV-cache였습니다. 일반적인 per-token <code>INT4</code> KV-cache를 적용하면 <code>Qwen2.5-3B</code>와 <code>Qwen3-1.7B</code>가 사실상 무너집니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>모델</th>
+              <th>평가셋</th>
+              <th><code>fp16+kv_int4</code></th>
+              <th><code>fp16+kv_int4_kivi_sink</code></th>
+              <th>KL 감소폭</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>EXAONE-3.5-2.4B</code></td><td><code>ko_v2</code> (60q)</td><td>0.1202 (61.7%)</td><td><strong>0.0196 (68.3%)</strong></td><td><strong>-83.7%</strong></td></tr>
+            <tr><td><code>Qwen2.5-3B</code></td><td><code>ko_v2</code> (60q)</td><td>10.0005 (3.3%)</td><td><strong>0.1023 (66.7%)</strong></td><td><strong>-99.0%</strong></td></tr>
+            <tr><td><code>Qwen2.5-3B</code></td><td><code>ko_longctx</code> (18q)</td><td>15.8555 (0.0%)</td><td><strong>0.0020 (100.0%)</strong></td><td><strong>-100.0%</strong></td></tr>
+            <tr><td><code>Llama-3.2-3B</code></td><td><code>ko_v2</code> (60q)</td><td>0.0980 (63.3%)</td><td><strong>0.0300 (61.7%)</strong></td><td><strong>-69.4%</strong></td></tr>
+            <tr><td><code>Llama-3.2-3B</code></td><td><code>ko_longctx</code> (18q)</td><td>0.0312 (100.0%)</td><td><strong>0.0116 (100.0%)</strong></td><td><strong>-62.8%</strong></td></tr>
+            <tr><td><code>Qwen3-1.7B</code></td><td><code>ko_v2</code> (60q)</td><td>12.6351 (0.0%)</td><td><strong>0.0415 (55.0%)</strong></td><td><strong>-99.67%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>이 현상이 PyTorch fake-quant만의 착시인지 확인하기 위해 실제 패킹된 CUDA 버퍼를 쓰는 <strong>네이티브 <code>llama.cpp b13747</code> (<code>-fa on -c 8192</code>, <code>ko_longctx</code>)</strong>로도 교차 검증했습니다. <code>Qwen2.5-3B-GGUF (Q8_0)</code>에서 <code>kv_q8_0</code>은 <strong><code>0.0010</code> KL (`100.0%`, `-115 MB` VRAM)</strong>로 안전했지만, <code>kv_q4_0</code>은 <strong><code>3.3519</code> KL (`32.71%` flip, `38.9%` Acc, `-212 MB`)</strong>로 실제 CUDA 커널에서도 무너졌습니다.</p>
+
+      <h3>② 공식 <code>GGUF Q8_0</code>이 <code>bitsandbytes LLM.int8()</code>보다 압도적으로 안정적</h3>
+      <ul>
+        <li><code>EXAONE-3.5-2.4B</code>: <code>Q8_0</code> <strong><code>0.0040</code></strong> vs <code>LLM.int8()</code> <code>0.0168</code> (<strong>4.2× 낮은 KL</strong>)</li>
+        <li><code>Qwen2.5-3B</code>: <code>Q8_0</code> <strong><code>0.0369</code></strong> vs <code>LLM.int8()</code> <code>0.1801</code> (<strong>4.9×</strong>)</li>
+        <li><code>Qwen2.5-7B</code> (동일 출처 공식 GGUF): <code>Q8_0</code> <strong><code>0.0271</code></strong> vs <code>LLM.int8()</code> <code>0.0549</code> (<strong>2.0× 낮은 KL, flip 3.0× 감소, VRAM `-1,386 MB`</strong>)</li>
+      </ul>
+      <p>부수적으로 <code>bartowski</code> 크로스-소스 <code>Q8_0</code>은 KL이 <code>0.1952</code>로 공식 <code>Qwen</code> GGUF(<code>0.0271</code>)보다 <strong>7.2× 높았습니다</strong>. 양자화 비교 실험에서는 가중치 출처 일치 여부가 비트 수만큼 중요합니다.</p>
+
+      <h3>③ 프로젝션 단위 FP16 복구와 스케일에 따른 병목 반전</h3>
+      <p>블록 전체를 FP16으로 되돌리는 대신 <code>--preset projections</code>로 쪼개서 스캔한 뒤 <code>facet recommend</code>로 VRAM 예산 내 파레토 최적 조합을 뽑아봤습니다.</p>
+      <ul>
+        <li><code>EXAONE-3.5-2.4B</code>: <code>first_4:down_proj,o_proj</code>는 <strong><code>+331 MB</code></strong>(전체 <code>first_4</code> <code>+949 MB</code> 대비 <strong>VRAM 65% 절감</strong>)만으로 p95(<code>0.4164</code> vs <code>0.4571</code>), Max(<code>4.16</code> vs <code>4.33</code>), flip(<code>89</code> vs <code>92</code>)을 모두 앞섰습니다.</li>
+        <li><code>Qwen2.5-3B</code>: <code>first_4:attn,last_4:attn</code>이 단 <strong><code>+103 MB</code></strong>만으로 전체 <code>first_4</code> 복구량의 82%를 회복했습니다.</li>
+        <li><strong>병목 반전:</strong> 2–3B 모델 3종(<code>EXAONE-2.4B</code> 66.3%, <code>Qwen2.5-3B</code> 52.8%, <code>Llama-3.2-3B</code> 73.4%)은 모두 <strong><code>first_4</code></strong>가 지배적이었지만, <code>Qwen2.5-7B</code>에서는 <strong><code>last_4</code> (49.6%)</strong>로 뒤집혔습니다.</li>
+      </ul>
+
+      <h3>④ 추론 모델(<code>Qwen3-1.7B</code>)의 <code>&lt;think&gt;</code> KL 비대칭</h3>
+      <p><code>facet reasoning</code>으로 <code>&lt;think&gt;...&lt;/think&gt;</code> 내부 토큰과 최종 답변 토큰의 발산을 분리해 보니, 한국어(<code>ko_v2</code>, 60q)에서는 오차가 사실상 전부 <code>&lt;think&gt;</code> 안에 몰려 있었습니다.</p>
+      <ul>
+        <li><code>int8</code>: Think <code>0.0387</code> vs Answer <code>0.0009</code> → <strong><code>43.11×</code></strong> (첫 flip 평균 <code>13.4%</code> 지점)</li>
+        <li><code>nf4</code>: Think <code>0.2747</code> vs Answer <code>0.0022</code> → <strong><code>122.29×</code></strong> (첫 flip 평균 <code>6.0%</code> 지점)</li>
+        <li><code>kv_int4_kivi_sink</code>: Think <code>0.0421</code> vs Answer <code>0.0003</code> → <strong><code>157.00×</code></strong> (첫 flip 평균 <code>12.4%</code> 지점)</li>
+      </ul>
+
+      <h3>⑤ 토큰 단위 Logit-Lens 레이어 기원점</h3>
+      <p>어느 레이어에서 첫 flip이 시작되는지 추적해 보니 아키텍처별 차이가 뚜렷했습니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>모델</th>
+              <th>설정</th>
+              <th>레이어 수</th>
+              <th>평균 기원 ℓ* (깊이)</th>
+              <th>우세 구간 (E/M/L)</th>
+              <th>추천 <code>--keep-fp16</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Qwen3-1.7B</code></td><td><code>nf4</code> (<code>v2.0.1</code> clean)</td><td>28</td><td><strong>L1.33 / 27</strong> (4.9%)</td><td><code>early</code> (6/0/0, KL 0.2656→4.1553)</td><td><code>first_4</code></td></tr>
+            <tr><td><code>Qwen2.5-3B</code></td><td><code>nf4</code> (<code>v2.0.1</code> clean)</td><td>36</td><td><strong>L2.67 / 35</strong> (7.6%)</td><td><code>early</code> (6/0/0, KL 0.4938→1.6428)</td><td><code>first_4</code></td></tr>
+            <tr><td><code>Qwen2.5-3B</code></td><td><code>fp16+kv_int4</code></td><td>36</td><td><strong>L0.0 / 35</strong> (0.0%)</td><td><code>early</code> (6/0/0, KL 5.5801)</td><td><code>first_4</code></td></tr>
+            <tr><td><code>EXAONE-3.5-2.4B</code></td><td><code>nf4</code> (native)</td><td>30</td><td><strong>L19.5 / 29</strong> (67.2%)</td><td><code>late</code> (1/1/4)</td><td><code>last_4</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="f3">3. Logit-Lens에서 잡아낸 이중 RMSNorm 버그</h2>
+      <p>이번 작업에서 가장 아찔하고 재밌었던 디버깅입니다. <code>facet lens</code>에 <code>lm_head(norm(hidden_states[L-1]))</code>와 실제 모델 출력 <code>out.logits</code>의 최대 절대 오차(<code>sanity_max_abs_diff</code>)를 자동으로 찍도록 넣어뒀는데, 첫 실행에서 오차가 <strong><code>14.5 ~ 20.4</code></strong>가 떴습니다.</p>
+      <p>확인해 보니 <code>transformers 5.27.1</code>의 <code>out.hidden_states</code>는 중간 레이어(<code>0..L-2</code>)는 norm 이전 상태(평균 크기 <code>18.16</code>)지만, <strong>마지막 요소 <code>out.hidden_states[-1]</code>은 이미 최종 RMSNorm을 통과한 상태(평균 크기 <code>0.86</code>)</strong>였습니다.</p>
+      <pre><code>diff(head(h_last), ref):       0.0        # bit-exact
+diff(head(norm(h_last)), ref): 27.2109375 # 이중 RMSNorm 버그!</code></pre>
+      <p>이 한 줄 체크가 없었으면 그럴듯해 보이는 잘못된 그래프를 그대로 공개할 뻔했습니다. 수정 후에는 <code>EXAONE-3.5-2.4B</code> <code>0.007812</code>, <code>Qwen2.5-3B kv_int4</code> <code>0.015625</code>로 정상 검증되었습니다. <code>v2.0.1</code>에서는 추가로 바이트 폴백 문자(<code>\ufffd</code>)가 문자열 키로 충돌해 KL이 <code>0.0000</code>으로 찍히던 엣지케이스도 <code>token_id</code> 키 기반으로 수정했습니다.</p>
+
+      <h2 id="f4">4. 제로 의존성 아키텍처와 무설치 브라우저 Playground</h2>
+      <ul>
+        <li><strong>순수 Python stdlib 코어:</strong> 분석·채점·게이트·매트릭스·Logit-Lens 리포트·Playground 생성기는 전부 외부 의존성이 0개입니다. <code>torch</code>/<code>transformers</code>/<code>bitsandbytes</code>는 로컬 GPU 러너에서만 지연 import 됩니다.</li>
+        <li><strong>내장 스위트 11종:</strong> <code>pip install facet-llm</code>만 하면 <code>git clone</code> 없이 <code>ko_v1</code>, <code>ko_v2</code>, <code>ko_longctx</code>, <code>en_v2</code>, <code>code_v1</code>, 캘리브레이션셋 등을 바로 쓸 수 있습니다.</li>
+        <li><strong>재사용 GitHub Action (<code>uses: jsm0976/facet@v2</code>):</strong> PR마다 KL/flip/축별 한도 및 McNemar 유의성(<code>--require-significant</code>)을 자동 판정해 <code>$GITHUB_STEP_SUMMARY</code>와 PR 코멘트로 남깁니다.</li>
+        <li><strong>무설치 브라우저 Playground:</strong> 외부 서버나 데이터 업로드 없이 브라우저 안에서 <code>.jsonl</code> 두 개를 드래그앤드롭해 KL/JS/부트스트랩 95% CI/<code>&lt;think&gt;</code> 분리/CI 게이트 시뮬레이터/3열 X-ray/Logit-Lens를 바로 확인할 수 있습니다. 이번 <code>v2.0.1</code>부터는 실제 GPU 프리셋(<code>Qwen2.5-3B kv_int4</code>, <code>Qwen3-1.7B &lt;think&gt;</code>, <code>EXAONE-2.4B</code>)도 드롭다운으로 바로 전환됩니다.</li>
+      </ul>
+      <pre><code># 60초 만에 끝내는 원커맨드 감사 + 무설치 Playground 생성
+pip install facet-llm==2.0.1
+facet audit --baseline sample_fp16 --candidate int4=sample_int4 --max-mean-kl 0.15 --out-dir out/audit
+facet playground --out playground.html</code></pre>
+
+      <h2 id="f5">5. 솔직한 한계와 향후 과제</h2>
+      <ul>
+        <li><strong><code>vLLM</code> / <code>FP8</code> / <code>AWQ</code> 실측 미포함:</strong> API 어댑터(<code>--backend vllm</code>, <code>echo: true</code> TF)는 구현·테스트됐지만, 이 데스크탑(Windows 12GB VRAM) 환경 한계로 실제 GPU 서버 기반 <code>vLLM</code> 스윕은 아직 비어 있습니다.</li>
+        <li><strong><code>EXAONE</code>의 <code>llama.cpp</code> KV 양자화 제약:</strong> <code>EXAONE-3.5-2.4B</code>는 <code>head_dim=80</code>이라 블록 크기 32를 요구하는 <code>llama.cpp</code> <code>-ctk q8_0/q4_0</code>에서 거부됩니다. 네이티브 KV 양자화 실측은 <code>Qwen2.5-3B</code>(<code>head_dim=128</code>)로 검증했습니다.</li>
+        <li><strong>teacher-forcing vs autoregressive 속도 주의:</strong> 비교 리포트의 raw <code>tok/s</code>는 병렬 forward와 자기회귀 디코딩을 섞어 측정되므로 속도 향상 지표로 인용하지 않습니다.</li>
+      </ul>
+      <p>처음엔 단순히 “한국어 LLM을 4비트로 줄였을 때 어디서 틀릴까?”라는 호기심으로 시작한 작은 스크립트였는데, 직접 데이터를 뜯다 보니 <strong>평균 점수의 함정, KV-cache 붕괴, 아키텍처별 병목 반전, <code>&lt;think&gt;</code> 비대칭, 그리고 이중 RMSNorm 버그</strong>까지 예상보다 훨씬 많은 걸 배웠습니다. 앞으로 새 모델을 양자화할 때도 감이 아니라 확률 분포로 먼저 확인하는 습관으로 남겨두려 합니다.</p>
+    </article>
+
+    <div style="margin-top:40px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.88rem;">
+      <a href="../index.html#writing">← 목록으로</a>
+      <span style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../demos/facet-playground.html" target="_blank" rel="noopener">무설치 Playground</a>
+        <a href="../demos/facet-lens.html" target="_blank" rel="noopener">Logit-Lens 데모</a>
+        <a href="../demos/facet-matrix.html" target="_blank" rel="noopener">통합 매트릭스</a>
+        <a href="https://pypi.org/project/facet-llm/" target="_blank" rel="noopener">PyPI (facet-llm)</a>
+        <a href="https://github.com/jsm0976/facet" target="_blank" rel="noopener">GitHub (jsm0976/facet)</a>
+      </span>
+    </div>
+  </main>
+
+  <script src="../app.js"></script>
+</body>
+</html>
