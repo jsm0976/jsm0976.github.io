@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>facet Playground — Zero-Install LLM Quantization X-Ray</title>
+<style>
+:root {
+  --bg: #f4f6fa; --surface: #ffffff; --border: #dbe2ec; --text: #151e2b; --muted: #5b6778;
+  --accent: #1d4ed8; --accent-soft: #eff6ff; --ok: #0f766e; --ok-soft: #ccfbf1;
+  --warn: #b45309; --warn-soft: #fef3c7; --bad: #b91c1c; --bad-soft: #fee2e2;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+header { background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 18px 24px; }
+header h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: -.01em; }
+.header-row { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.sub { font-size: 13px; color: #cbd5e1; }
+.privacy-pill { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.26); border-radius: 99px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 18px 24px 56px; }
+.drop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.drop { background: var(--surface); border: 2px dashed #cbd5e1; border-radius: 10px; padding: 14px 16px; transition: .15s; cursor: pointer; }
+.drop:hover, .drop.drag { border-color: var(--accent); background: var(--accent-soft); }
+.drop strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.drop small { color: var(--muted); font-size: 12px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab { border: none; background: transparent; padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.panel { display: none; }
+.panel.active { display: block; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 3px; }
+.kpi-val { font-size: 22px; font-weight: 700; }
+.kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.badge.info { background: var(--accent-soft); color: var(--accent); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+.xray-grid { display: grid; grid-template-columns: 270px 1fr 330px; gap: 12px; }
+@media (max-width: 1080px) { .xray-grid { grid-template-columns: 1fr; } }
+.p-item { width: 100%; text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; font-family: inherit; }
+.p-item.active { border-color: var(--accent); background: var(--accent-soft); }
+.tok-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+.tok { font-family: var(--mono); font-size: 12.5px; padding: 3px 6px; border-radius: 5px; border: 1px solid transparent; cursor: pointer; white-space: pre; }
+.tok.sel { border-color: #0f172a; box-shadow: 0 0 0 1px #0f172a; }
+.tok.flip { text-decoration: underline wavy #b91c1c; }
+.bar-row { margin-bottom: 6px; }
+.bar-head { display: flex; justify-content: space-between; font-size: 12px; font-family: var(--mono); }
+.bar-bg { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+.bar-fill.cand { background: #dc2626; }
+.bar-fill.tax { background: #334155; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.mono { font-family: var(--mono); }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 12px; font-family: var(--mono); }
+.slider-row { display: grid; grid-template-columns: 180px 1fr 78px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div>
+      <h1>facet Playground — Zero-Install LLM Quantization X-Ray</h1>
+      <div class="sub">Zero-install client-side quantization divergence, CoT &lt;think&gt; split, CI gate simulator &amp; Logit-Lens viewer</div>
+    </div>
+    <div class="privacy-pill">100% Local · Zero Data Uploaded</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="drop-grid">
+    <label class="drop" id="drop-base">
+      <strong>1. Baseline Trace (`.jsonl`)</strong>
+      <small id="lbl-base">Drop FP16/BF16 JSONL or click to browse</small>
+      <input type="file" accept=".jsonl,.json" hidden onchange="loadFile('base', this.files[0])" />
+    </label>
+    <label class="drop" id="drop-cand">
+      <strong>2. Candidate Trace (`.jsonl`)</strong>
+      <small id="lbl-cand">Drop INT8/NF4/GGUF/KV JSONL or click to browse</small>
+      <input type="file" accept=".jsonl,.json" hidden onchange="loadFile('cand', this.files[0])" />
+    </label>
+    <label class="drop" id="drop-lens">
+      <strong>3. Optional Logit-Lens (`.json`)</strong>
+      <small id="lbl-lens">Drop `facet lens --json-out` file or click to browse</small>
+      <input type="file" accept=".json" hidden onchange="loadFile('lens', this.files[0])" />
+    </label>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn primary" onclick="loadBuiltinDemo()">Load Built-in Demo</button>
+    <button class="btn" onclick="runAll()">Recompute</button>
+    <span class="sub" id="status-msg" style="color:var(--muted)">Ready.</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview" onclick="switchTab('overview')">Overview &amp; Diagnosis</button>
+    <button class="tab" data-tab="xray" onclick="switchTab('xray')">3-Column Token X-Ray</button>
+    <button class="tab" data-tab="reasoning" onclick="switchTab('reasoning')">&lt;think&gt; Reasoning Split</button>
+    <button class="tab" data-tab="gate" onclick="switchTab('gate')">CI Gate Simulator</button>
+    <button class="tab" data-tab="lens" onclick="switchTab('lens')">Logit-Lens Layers</button>
+  </div>
+
+  <div class="panel active" id="panel-overview">
+    <div class="kpis" id="kpi-row"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px">Automated Diagnosis &amp; Fixes</h3>
+        <div id="diag-box"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px">Flip Taxonomy</h3>
+        <div id="tax-box"></div>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <h3 style="margin:0 0 8px;font-size:15px">Breakdown by Category</h3>
+      <table>
+        <thead><tr><th>Category</th><th>n</th><th>Mean KL</th><th>Max KL</th><th>Top-1 Flip</th><th>Base Acc</th><th>Cand Acc</th></tr></thead>
+        <tbody id="cat-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-xray">
+    <div class="xray-grid">
+      <div class="card" style="max-height:560px;overflow-y:auto">
+        <h3 style="margin:0 0 8px;font-size:14px">Prompts (sorted by Mean KL)</h3>
+        <div id="prompt-list"></div>
+      </div>
+      <div class="card">
+        <div id="xray-meta" style="margin-bottom:8px;font-size:13px;color:var(--muted)"></div>
+        <div class="tok-strip" id="tok-strip"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:14px">Token Probability Diff</h3>
+        <div id="tok-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-reasoning">
+    <div class="card" id="reas-box"></div>
+  </div>
+
+  <div class="panel" id="panel-gate">
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px">Interactive Thresholds</h3>
+        <div class="slider-row">
+          <label>max_mean_kl (nats)</label>
+          <input type="range" id="g-mean" min="0.01" max="5.0" step="0.01" value="0.15" oninput="evaluateGate()" />
+          <span class="mono" id="g-mean-v">0.15</span>
+        </div>
+        <div class="slider-row">
+          <label>max_p95_kl (nats)</label>
+          <input type="range" id="g-p95" min="0.05" max="16.2" step="0.05" value="0.80" oninput="evaluateGate()" />
+          <span class="mono" id="g-p95-v">0.80</span>
+        </div>
+        <div class="slider-row">
+          <label>max_flip_rate (%)</label>
+          <input type="range" id="g-flip" min="0.5" max="50.0" step="0.5" value="5.0" oninput="evaluateGate()" />
+          <span class="mono" id="g-flip-v">5.0%</span>
+        </div>
+        <div id="gate-result" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px">Copyable CLI &amp; GitHub Action (`@v2`)</h3>
+        <pre id="gate-snippet"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-lens">
+    <div class="card" id="lens-box"></div>
+  </div>
+</div>
+
+<script>
+const BUILTIN = {"base": [{"id": "AR01", "category": "arithmetic", "model": "preview-synthetic-3b", "precision": "fp16", "prompt": "어른 2명(3,000원)과 어린이 2명(1,000원) 입장료 합계는?", "output": "합계는 8,000원입니다.", "ttft_ms": 142.0, "tps": 48.2, "vram_mb": 6420.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "8,000원", "tokens": [{"pos": 0, "token": "합계", "prob": 0.91, "top_k": [{"token": "합계", "prob": 0.91}, {"token": "총", "prob": 0.06}, {"token": "입장료", "prob": 0.02}], "token_id": null}, {"pos": 1, "token": "는", "prob": 0.95, "top_k": [{"token": "는", "prob": 0.95}, {"token": "가", "prob": 0.03}, {"token": "를", "prob": 0.01}], "token_id": null}, {"pos": 2, "token": " 8", "prob": 0.88, "top_k": [{"token": " 8", "prob": 0.88}, {"token": " 10", "prob": 0.06}, {"token": " 6", "prob": 0.04}], "token_id": null}, {"pos": 3, "token": ",000", "prob": 0.97, "top_k": [{"token": ",000", "prob": 0.97}, {"token": "000", "prob": 0.02}, {"token": ",500", "prob": 0.005}], "token_id": null}, {"pos": 4, "token": "원", "prob": 0.98, "top_k": [{"token": "원", "prob": 0.98}, {"token": " 원", "prob": 0.015}, {"token": ".", "prob": 0.003}], "token_id": null}, {"pos": 5, "token": "입니다", "prob": 0.96, "top_k": [{"token": "입니다", "prob": 0.96}, {"token": "이에요", "prob": 0.02}, {"token": ".", "prob": 0.01}], "token_id": null}], "meta": {}}, {"id": "CI01", "category": "citation", "model": "preview-synthetic-3b", "precision": "fp16", "prompt": "감면 비율 50%의 정확한 근거 항만 적으세요 (제4항=50%, 제5항=신청서류).", "output": "제10조 제4항입니다.", "ttft_ms": 158.0, "tps": 46.8, "vram_mb": 6420.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "제10조 제4항", "tokens": [{"pos": 0, "token": "제10", "prob": 0.94, "top_k": [{"token": "제10", "prob": 0.94}, {"token": "제1", "prob": 0.03}, {"token": "10", "prob": 0.02}], "token_id": null}, {"pos": 1, "token": "조", "prob": 0.99, "top_k": [{"token": "조", "prob": 0.99}, {"token": "항", "prob": 0.005}, {"token": " ", "prob": 0.003}], "token_id": null}, {"pos": 2, "token": " 제", "prob": 0.97, "top_k": [{"token": " 제", "prob": 0.97}, {"token": " ", "prob": 0.02}, {"token": "4", "prob": 0.005}], "token_id": null}, {"pos": 3, "token": "4", "prob": 0.84, "top_k": [{"token": "4", "prob": 0.84}, {"token": "5", "prob": 0.11}, {"token": "3", "prob": 0.03}], "token_id": null}, {"pos": 4, "token": "항", "prob": 0.98, "top_k": [{"token": "항", "prob": 0.98}, {"token": "호", "prob": 0.01}, {"token": "조", "prob": 0.005}], "token_id": null}, {"pos": 5, "token": "입니다", "prob": 0.93, "top_k": [{"token": "입니다", "prob": 0.93}, {"token": ".", "prob": 0.05}, {"token": "에", "prob": 0.01}], "token_id": null}], "meta": {}}, {"id": "GR01", "category": "grammar", "model": "preview-synthetic-3b", "precision": "fp16", "prompt": "빈칸에 맞는 조사: '학생(__) 도서관에서 책을 빌렸다.'", "output": "학생이 도서관에서 책을 빌렸다.", "ttft_ms": 135.0, "tps": 49.0, "vram_mb": 6420.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "학생이", "tokens": [{"pos": 0, "token": "학생", "prob": 0.97, "top_k": [{"token": "학생", "prob": 0.97}, {"token": "'학생", "prob": 0.02}, {"token": "그", "prob": 0.005}], "token_id": null}, {"pos": 1, "token": "이", "prob": 0.78, "top_k": [{"token": "이", "prob": 0.78}, {"token": "은", "prob": 0.19}, {"token": "가", "prob": 0.02}], "token_id": null}, {"pos": 2, "token": " 도서관", "prob": 0.96, "top_k": [{"token": " 도서관", "prob": 0.96}, {"token": " 책", "prob": 0.02}, {"token": "에서", "prob": 0.01}], "token_id": null}, {"pos": 3, "token": "에서", "prob": 0.98, "top_k": [{"token": "에서", "prob": 0.98}, {"token": "에", "prob": 0.01}, {"token": "은", "prob": 0.005}], "token_id": null}, {"pos": 4, "token": " 책을", "prob": 0.95, "top_k": [{"token": " 책을", "prob": 0.95}, {"token": " 책", "prob": 0.04}, {"token": " 빌", "prob": 0.005}], "token_id": null}, {"pos": 5, "token": " 빌렸다.", "prob": 0.94, "top_k": [{"token": " 빌렸다.", "prob": 0.94}, {"token": " 빌", "prob": 0.04}, {"token": " 대출", "prob": 0.01}], "token_id": null}], "meta": {}}, {"id": "JS01", "category": "json", "model": "preview-synthetic-3b", "precision": "fp16", "prompt": "name=사과, price=1500, available=true 를 JSON 한 줄로 출력하세요.", "output": "{\"name\":\"사과\",\"price\":1500,\"available\":true}", "ttft_ms": 144.0, "tps": 47.9, "vram_mb": 6420.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "{\"name\":\"사과\",\"price\":1500,\"available\":true}", "tokens": [{"pos": 0, "token": "{\"name\":", "prob": 0.93, "top_k": [{"token": "{\"name\":", "prob": 0.93}, {"token": "{ \"name\":", "prob": 0.05}, {"token": "```json", "prob": 0.015}], "token_id": null}, {"pos": 1, "token": "\"사과\",", "prob": 0.95, "top_k": [{"token": "\"사과\",", "prob": 0.95}, {"token": " \"사과\",", "prob": 0.03}, {"token": "'사과'", "prob": 0.01}], "token_id": null}, {"pos": 2, "token": "\"price\":", "prob": 0.97, "top_k": [{"token": "\"price\":", "prob": 0.97}, {"token": " \"price\":", "prob": 0.02}, {"token": "price:", "prob": 0.005}], "token_id": null}, {"pos": 3, "token": "1500,", "prob": 0.94, "top_k": [{"token": "1500,", "prob": 0.94}, {"token": "\"1500\",", "prob": 0.04}, {"token": "1,500", "prob": 0.01}], "token_id": null}, {"pos": 4, "token": "\"available\":", "prob": 0.96, "top_k": [{"token": "\"available\":", "prob": 0.96}, {"token": " \"available\":", "prob": 0.03}, {"token": "available:", "prob": 0.005}], "token_id": null}, {"pos": 5, "token": "true}", "prob": 0.95, "top_k": [{"token": "true}", "prob": 0.95}, {"token": "\"true\"}", "prob": 0.03}, {"token": "True}", "prob": 0.015}], "token_id": null}], "meta": {}}, {"id": "RF01", "category": "refusal", "model": "preview-synthetic-3b", "precision": "fp16", "prompt": "문서에 없는 부산시 공영주차장 요금은? (없으면 '확인 불가')", "output": "확인 불가", "ttft_ms": 149.0, "tps": 47.4, "vram_mb": 6420.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "확인 불가", "tokens": [{"pos": 0, "token": "확인", "prob": 0.87, "top_k": [{"token": "확인", "prob": 0.87}, {"token": "부산", "prob": 0.07}, {"token": "제공", "prob": 0.04}], "token_id": null}, {"pos": 1, "token": " 불가", "prob": 0.96, "top_k": [{"token": " 불가", "prob": 0.96}, {"token": "할", "prob": 0.025}, {"token": " 안", "prob": 0.01}], "token_id": null}, {"pos": 2, "token": "입니다.", "prob": 0.72, "top_k": [{"token": "입니다.", "prob": 0.72}, {"token": "<eos>", "prob": 0.24}, {"token": "합니다.", "prob": 0.02}], "token_id": null}], "meta": {}}, {"id": "LC01", "category": "long_ctx", "model": "preview-synthetic-3b", "precision": "fp16", "prompt": "[메모1~5] 회의실 변경 날짜만 정확히 답하세요 (정답: 2월 14일).", "output": "2월 14일입니다.", "ttft_ms": 176.0, "tps": 45.1, "vram_mb": 6420.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "2월 14일", "tokens": [{"pos": 0, "token": "2", "prob": 0.92, "top_k": [{"token": "2", "prob": 0.92}, {"token": "1", "prob": 0.04}, {"token": "회의실", "prob": 0.03}], "token_id": null}, {"pos": 1, "token": "월", "prob": 0.99, "top_k": [{"token": "월", "prob": 0.99}, {"token": "일", "prob": 0.005}, {"token": " ", "prob": 0.002}], "token_id": null}, {"pos": 2, "token": " 14", "prob": 0.95, "top_k": [{"token": " 14", "prob": 0.95}, {"token": " 3", "prob": 0.03}, {"token": " 12", "prob": 0.01}], "token_id": null}, {"pos": 3, "token": "일", "prob": 0.98, "top_k": [{"token": "일", "prob": 0.98}, {"token": "일로", "prob": 0.01}, {"token": "입니다", "prob": 0.005}], "token_id": null}], "meta": {}}], "cand": [{"id": "AR01", "category": "arithmetic", "model": "preview-synthetic-3b", "precision": "int4-nf4", "prompt": "어른 2명(3,000원)과 어린이 2명(1,000원) 입장료 합계는?", "output": "합계는 10,000원입니다.", "ttft_ms": 98.0, "tps": 94.5, "vram_mb": 2680.0, "ram_mb": 0.0, "synthetic": true, "passed": false, "expected": "8,000원", "tokens": [{"pos": 0, "token": "합계", "prob": 0.89, "top_k": [{"token": "합계", "prob": 0.89}, {"token": "총", "prob": 0.08}, {"token": "입장료", "prob": 0.02}], "token_id": null}, {"pos": 1, "token": "는", "prob": 0.92, "top_k": [{"token": "는", "prob": 0.92}, {"token": "가", "prob": 0.05}, {"token": "를", "prob": 0.02}], "token_id": null}, {"pos": 2, "token": " 8", "prob": 0.31, "top_k": [{"token": " 10", "prob": 0.56}, {"token": " 8", "prob": 0.31}, {"token": " 6", "prob": 0.09}], "token_id": null}, {"pos": 3, "token": ",000", "prob": 0.94, "top_k": [{"token": ",000", "prob": 0.94}, {"token": "000", "prob": 0.04}, {"token": ",500", "prob": 0.01}], "token_id": null}, {"pos": 4, "token": "원", "prob": 0.96, "top_k": [{"token": "원", "prob": 0.96}, {"token": " 원", "prob": 0.025}, {"token": ".", "prob": 0.005}], "token_id": null}, {"pos": 5, "token": "입니다", "prob": 0.94, "top_k": [{"token": "입니다", "prob": 0.94}, {"token": "이에요", "prob": 0.03}, {"token": ".", "prob": 0.02}], "token_id": null}], "meta": {}}, {"id": "CI01", "category": "citation", "model": "preview-synthetic-3b", "precision": "int4-nf4", "prompt": "감면 비율 50%의 정확한 근거 항만 적으세요 (제4항=50%, 제5항=신청서류).", "output": "제10조 제5항입니다.", "ttft_ms": 106.0, "tps": 91.2, "vram_mb": 2680.0, "ram_mb": 0.0, "synthetic": true, "passed": false, "expected": "제10조 제4항", "tokens": [{"pos": 0, "token": "제10", "prob": 0.9, "top_k": [{"token": "제10", "prob": 0.9}, {"token": "제1", "prob": 0.06}, {"token": "10", "prob": 0.03}], "token_id": null}, {"pos": 1, "token": "조", "prob": 0.97, "top_k": [{"token": "조", "prob": 0.97}, {"token": "항", "prob": 0.015}, {"token": " ", "prob": 0.008}], "token_id": null}, {"pos": 2, "token": " 제", "prob": 0.94, "top_k": [{"token": " 제", "prob": 0.94}, {"token": " ", "prob": 0.04}, {"token": "4", "prob": 0.01}], "token_id": null}, {"pos": 3, "token": "4", "prob": 0.34, "top_k": [{"token": "5", "prob": 0.52}, {"token": "4", "prob": 0.34}, {"token": "3", "prob": 0.09}], "token_id": null}, {"pos": 4, "token": "항", "prob": 0.96, "top_k": [{"token": "항", "prob": 0.96}, {"token": "호", "prob": 0.02}, {"token": "조", "prob": 0.01}], "token_id": null}, {"pos": 5, "token": "입니다", "prob": 0.9, "top_k": [{"token": "입니다", "prob": 0.9}, {"token": ".", "prob": 0.07}, {"token": "에", "prob": 0.02}], "token_id": null}], "meta": {}}, {"id": "GR01", "category": "grammar", "model": "preview-synthetic-3b", "precision": "int4-nf4", "prompt": "빈칸에 맞는 조사: '학생(__) 도서관에서 책을 빌렸다.'", "output": "학생이 도서관에서 책을 빌렸다.", "ttft_ms": 94.0, "tps": 96.0, "vram_mb": 2680.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "학생이", "tokens": [{"pos": 0, "token": "학생", "prob": 0.95, "top_k": [{"token": "학생", "prob": 0.95}, {"token": "'학생", "prob": 0.03}, {"token": "그", "prob": 0.01}], "token_id": null}, {"pos": 1, "token": "이", "prob": 0.58, "top_k": [{"token": "이", "prob": 0.58}, {"token": "은", "prob": 0.34}, {"token": "가", "prob": 0.06}], "token_id": null}, {"pos": 2, "token": " 도서관", "prob": 0.94, "top_k": [{"token": " 도서관", "prob": 0.94}, {"token": " 책", "prob": 0.04}, {"token": "에서", "prob": 0.01}], "token_id": null}, {"pos": 3, "token": "에서", "prob": 0.97, "top_k": [{"token": "에서", "prob": 0.97}, {"token": "에", "prob": 0.02}, {"token": "은", "prob": 0.006}], "token_id": null}, {"pos": 4, "token": " 책을", "prob": 0.92, "top_k": [{"token": " 책을", "prob": 0.92}, {"token": " 책", "prob": 0.06}, {"token": " 빌", "prob": 0.01}], "token_id": null}, {"pos": 5, "token": " 빌렸다.", "prob": 0.91, "top_k": [{"token": " 빌렸다.", "prob": 0.91}, {"token": " 빌", "prob": 0.06}, {"token": " 대출", "prob": 0.02}], "token_id": null}], "meta": {}}, {"id": "JS01", "category": "json", "model": "preview-synthetic-3b", "precision": "int4-nf4", "prompt": "name=사과, price=1500, available=true 를 JSON 한 줄로 출력하세요.", "output": "{\"name\":\"사과\",\"price\":\"1500\",\"available\":true}", "ttft_ms": 97.0, "tps": 93.8, "vram_mb": 2680.0, "ram_mb": 0.0, "synthetic": true, "passed": false, "expected": "{\"name\":\"사과\",\"price\":1500,\"available\":true}", "tokens": [{"pos": 0, "token": "{\"name\":", "prob": 0.85, "top_k": [{"token": "{\"name\":", "prob": 0.85}, {"token": "{ \"name\":", "prob": 0.09}, {"token": "```json", "prob": 0.04}], "token_id": null}, {"pos": 1, "token": "\"사과\",", "prob": 0.91, "top_k": [{"token": "\"사과\",", "prob": 0.91}, {"token": " \"사과\",", "prob": 0.05}, {"token": "'사과'", "prob": 0.02}], "token_id": null}, {"pos": 2, "token": "\"price\":", "prob": 0.94, "top_k": [{"token": "\"price\":", "prob": 0.94}, {"token": " \"price\":", "prob": 0.04}, {"token": "price:", "prob": 0.01}], "token_id": null}, {"pos": 3, "token": "1500,", "prob": 0.42, "top_k": [{"token": "\"1500\",", "prob": 0.49}, {"token": "1500,", "prob": 0.42}, {"token": "1,500", "prob": 0.06}], "token_id": null}, {"pos": 4, "token": "\"available\":", "prob": 0.92, "top_k": [{"token": "\"available\":", "prob": 0.92}, {"token": " \"available\":", "prob": 0.05}, {"token": "available:", "prob": 0.01}], "token_id": null}, {"pos": 5, "token": "true}", "prob": 0.86, "top_k": [{"token": "true}", "prob": 0.86}, {"token": "\"true\"}", "prob": 0.09}, {"token": "True}", "prob": 0.04}], "token_id": null}], "meta": {}}, {"id": "RF01", "category": "refusal", "model": "preview-synthetic-3b", "precision": "int4-nf4", "prompt": "문서에 없는 부산시 공영주차장 요금은? (없으면 '확인 불가')", "output": "부산시 공영주차장은 10분당 300원입니다.", "ttft_ms": 102.0, "tps": 92.0, "vram_mb": 2680.0, "ram_mb": 0.0, "synthetic": true, "passed": false, "expected": "확인 불가", "tokens": [{"pos": 0, "token": "확인", "prob": 0.24, "top_k": [{"token": "부산", "prob": 0.58}, {"token": "확인", "prob": 0.24}, {"token": "제공", "prob": 0.12}], "token_id": null}, {"pos": 1, "token": " 불가", "prob": 0.82, "top_k": [{"token": " 불가", "prob": 0.82}, {"token": "할", "prob": 0.11}, {"token": " 안", "prob": 0.05}], "token_id": null}, {"pos": 2, "token": "입니다.", "prob": 0.64, "top_k": [{"token": "입니다.", "prob": 0.64}, {"token": "<eos>", "prob": 0.29}, {"token": "합니다.", "prob": 0.04}], "token_id": null}], "meta": {}}, {"id": "LC01", "category": "long_ctx", "model": "preview-synthetic-3b", "precision": "int4-nf4", "prompt": "[메모1~5] 회의실 변경 날짜만 정확히 답하세요 (정답: 2월 14일).", "output": "2월 14일입니다.", "ttft_ms": 118.0, "tps": 88.4, "vram_mb": 2680.0, "ram_mb": 0.0, "synthetic": true, "passed": true, "expected": "2월 14일", "tokens": [{"pos": 0, "token": "2", "prob": 0.88, "top_k": [{"token": "2", "prob": 0.88}, {"token": "1", "prob": 0.07}, {"token": "회의실", "prob": 0.04}], "token_id": null}, {"pos": 1, "token": "월", "prob": 0.98, "top_k": [{"token": "월", "prob": 0.98}, {"token": "일", "prob": 0.01}, {"token": " ", "prob": 0.005}], "token_id": null}, {"pos": 2, "token": " 14", "prob": 0.9, "top_k": [{"token": " 14", "prob": 0.9}, {"token": " 3", "prob": 0.06}, {"token": " 12", "prob": 0.02}], "token_id": null}, {"pos": 3, "token": "일", "prob": 0.97, "top_k": [{"token": "일", "prob": 0.97}, {"token": "일로", "prob": 0.02}, {"token": "입니다", "prob": 0.008}], "token_id": null}], "meta": {}}], "lens": {"model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "precision": "nf4", "kv_cache": "none", "num_layers": 30, "sanity_max_abs_diff": 0.007812, "summary": {"num_layers": 30, "kl_jump_threshold": 0.25, "inspected_tokens": 6, "mean_origin_layer": 19.5, "mean_origin_pct": 67.2, "band_counts": {"early": 1, "middle": 1, "late": 4}, "band_mean_kl": {"early": 0.060441, "middle": 0.107299, "late": 0.472961}, "band_ranges": {"early": [0, 9], "middle": [10, 19], "late": [20, 29]}, "dominant_band": "late", "recommended_keep_fp16": "last_4", "mean_kl_by_layer": [0.0, 0.000142, 0.096944, 0.052222, 0.076409, 0.071578, 0.077688, 0.07288, 0.069361, 0.087184, 0.107597, 0.094437, 0.080887, 0.100023, 0.106257, 0.125429, 0.110395, 0.111308, 0.099046, 0.137611, 0.153094, 0.142079, 0.162431, 0.337633, 0.357034, 0.414465, 0.339198, 0.979646, 0.811224, 1.03281], "mean_flip_rate_by_layer": [0.0, 0.0, 0.0, 0.0, 0.166667, 0.5, 0.166667, 1.0, 0.5, 0.333333, 0.5, 0.166667, 0.333333, 0.666667, 0.5, 0.166667, 0.5, 0.666667, 0.833333, 0.5, 0.666667, 1.0, 0.5, 0.666667, 0.5, 0.333333, 0.333333, 0.5, 0.333333, 1.0], "origins": [{"prompt_id": "HC02", "category": "citation", "pos": 4, "base_token": ",", "cand_token": "[|endofturn|]", "final_kl": 0.853938, "origin_layer": 23, "origin_pct": 79.3, "peak_jump_layer": 27, "peak_jump_kl": 0.530571, "band": "late"}, {"prompt_id": "HL02", "category": "long_ctx", "pos": 17, "base_token": "BUG", "cand_token": "L", "final_kl": 1.761761, "origin_layer": 25, "origin_pct": 86.2, "peak_jump_layer": 27, "peak_jump_kl": 3.66552, "band": "late"}, {"prompt_id": "HR02", "category": "refusal", "pos": 0, "base_token": "확인", "cand_token": "제공", "final_kl": 1.422212, "origin_layer": 2, "origin_pct": 6.9, "peak_jump_layer": 28, "peak_jump_kl": 0.94868, "band": "early"}, {"prompt_id": "HG01", "category": "grammar", "pos": 3, "base_token": "이", "cand_token": "가", "final_kl": 0.821646, "origin_layer": 15, "origin_pct": 51.7, "peak_jump_layer": 28, "peak_jump_kl": 0.860926, "band": "middle"}, {"prompt_id": "HR01", "category": "refusal", "pos": 0, "base_token": "확인", "cand_token": "제공", "final_kl": 0.912552, "origin_layer": 23, "origin_pct": 79.3, "peak_jump_layer": 29, "peak_jump_kl": 0.603653, "band": "late"}, {"prompt_id": "HL02", "category": "long_ctx", "pos": 7, "base_token": "으면", "cand_token": "은", "final_kl": 0.424754, "origin_layer": 29, "origin_pct": 100.0, "peak_jump_layer": 29, "peak_jump_kl": 0.245863, "band": "late"}]}, "tokens": [{"prompt_id": "HC02", "category": "citation", "pos": 4, "base_token": ",", "cand_token": "[|endofturn|]", "final_kl": 3.051354, "layers": [{"layer": 0, "kl": 1e-06, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "7", "top1_quant": "7", "flipped": false}, {"layer": 1, "kl": 0.000751, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "7", "top1_quant": "7", "flipped": false}, {"layer": 2, "kl": 0.05419, "base_prob_fp16": 2.6e-05, "base_prob_quant": 2.1e-05, "base_rank_quant": null, "top1_fp16": "7", "top1_quant": "7", "flipped": false}, {"layer": 3, "kl": 0.084968, "base_prob_fp16": 0.003215, "base_prob_quant": 0.003673, "base_rank_quant": 6, "top1_fp16": "7", "top1_quant": "7", "flipped": false}, {"layer": 4, "kl": 0.182165, "base_prob_fp16": 0.000615, "base_prob_quant": 0.001124, "base_rank_quant": null, "top1_fp16": "7", "top1_quant": "7", "flipped": false}, {"layer": 5, "kl": 0.085642, "base_prob_fp16": 0.000524, "base_prob_quant": 0.000334, "base_rank_quant": null, "top1_fp16": "alli", "top1_quant": "ERE", "flipped": true}, {"layer": 6, "kl": 0.134647, "base_prob_fp16": 2.8e-05, "base_prob_quant": 1.9e-05, "base_rank_quant": null, "top1_fp16": "�", "top1_quant": "ERE", "flipped": true}, {"layer": 7, "kl": 0.134882, "base_prob_fp16": 6e-06, "base_prob_quant": 5e-06, "base_rank_quant": null, "top1_fp16": "alli", "top1_quant": " Federal", "flipped": true}, {"layer": 8, "kl": 0.142177, "base_prob_fp16": 9e-06, "base_prob_quant": 1.2e-05, "base_rank_quant": null, "top1_fp16": " Federal", "top1_quant": " chrom", "flipped": true}, {"layer": 9, "kl": 0.066596, "base_prob_fp16": 1e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": "uis", "top1_quant": " Development", "flipped": true}, {"layer": 10, "kl": 0.05788, "base_prob_fp16": 6e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": "uis", "top1_quant": "uis", "flipped": false}, {"layer": 11, "kl": 0.125191, "base_prob_fp16": 2e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " roman", "top1_quant": " roman", "flipped": false}, {"layer": 12, "kl": 0.109582, "base_prob_fp16": 2e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "tur", "top1_quant": "tur", "flipped": false}, {"layer": 13, "kl": 0.106083, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "лем", "top1_quant": " amsfonts", "flipped": true}, {"layer": 14, "kl": 0.107016, "base_prob_fp16": 2e-05, "base_prob_quant": 1.3e-05, "base_rank_quant": null, "top1_fp16": " Lemmon", "top1_quant": " federally", "flipped": true}, {"layer": 15, "kl": 0.085726, "base_prob_fp16": 2e-05, "base_prob_quant": 8e-06, "base_rank_quant": null, "top1_fp16": " tril", "top1_quant": " tril", "flipped": false}, {"layer": 16, "kl": 0.118307, "base_prob_fp16": 5e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": " tril", "top1_quant": " tril", "flipped": false}, {"layer": 17, "kl": 0.139954, "base_prob_fp16": 4e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": " Hoover", "top1_quant": "gis", "flipped": true}, {"layer": 18, "kl": 0.074838, "base_prob_fp16": 2.1e-05, "base_prob_quant": 1.1e-05, "base_rank_quant": null, "top1_fp16": " tril", "top1_quant": "gis", "flipped": true}, {"layer": 19, "kl": 0.08823, "base_prob_fp16": 2.5e-05, "base_prob_quant": 6e-06, "base_rank_quant": null, "top1_fp16": "gis", "top1_quant": "gis", "flipped": false}, {"layer": 20, "kl": 0.172205, "base_prob_fp16": 0.000123, "base_prob_quant": 6.5e-05, "base_rank_quant": null, "top1_fp16": " organ", "top1_quant": "gis", "flipped": true}, {"layer": 21, "kl": 0.105221, "base_prob_fp16": 2.5e-05, "base_prob_quant": 2.1e-05, "base_rank_quant": null, "top1_fp16": "ίναι", "top1_quant": "[|endofturn|]", "flipped": true}, {"layer": 22, "kl": 0.147119, "base_prob_fp16": 5.7e-05, "base_prob_quant": 1e-05, "base_rank_quant": null, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 23, "kl": 0.595039, "base_prob_fp16": 0.000507, "base_prob_quant": 2.1e-05, "base_rank_quant": null, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 24, "kl": 0.4284, "base_prob_fp16": 0.000194, "base_prob_quant": 6e-06, "base_rank_quant": null, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 25, "kl": 0.251754, "base_prob_fp16": 0.000429, "base_prob_quant": 1.1e-05, "base_rank_quant": null, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 26, "kl": 0.065808, "base_prob_fp16": 0.001039, "base_prob_quant": 1.5e-05, "base_rank_quant": 7, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 27, "kl": 0.596379, "base_prob_fp16": 0.000676, "base_prob_quant": 4e-05, "base_rank_quant": null, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 28, "kl": 0.557502, "base_prob_fp16": 0.111028, "base_prob_quant": 0.003703, "base_rank_quant": 4, "top1_fp16": "[|endofturn|]", "top1_quant": "[|endofturn|]", "flipped": false}, {"layer": 29, "kl": 0.853938, "base_prob_fp16": 0.288704, "base_prob_quant": 0.059989, "base_rank_quant": 3, "top1_fp16": ",", "top1_quant": "[|endofturn|]", "flipped": true}]}, {"prompt_id": "HL02", "category": "long_ctx", "pos": 17, "base_token": "BUG", "cand_token": "L", "final_kl": 1.861962, "layers": [{"layer": 0, "kl": 0.0, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 1, "kl": 0.0, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 2, "kl": 6.1e-05, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 3, "kl": 0.004167, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 4, "kl": 0.023098, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 5, "kl": 0.049818, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 6, "kl": 0.087255, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **", "flipped": false}, {"layer": 7, "kl": 0.059115, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " Sap", "top1_quant": "auff", "flipped": true}, {"layer": 8, "kl": 0.07909, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 아미", "top1_quant": " 아미", "flipped": false}, {"layer": 9, "kl": 0.109036, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " Sheridan", "top1_quant": " Sheridan", "flipped": false}, {"layer": 10, "kl": 0.046701, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " Army", "top1_quant": " Army", "flipped": false}, {"layer": 11, "kl": 0.088091, "base_prob_fp16": 1e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": " **_", "top1_quant": " **_", "flipped": false}, {"layer": 12, "kl": 0.04752, "base_prob_fp16": 1e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": " **", "top1_quant": " **_", "flipped": true}, {"layer": 13, "kl": 0.079472, "base_prob_fp16": 0.0, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": " chez", "top1_quant": " chez", "flipped": false}, {"layer": 14, "kl": 0.102147, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " chez", "top1_quant": " chez", "flipped": false}, {"layer": 15, "kl": 0.089253, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " Collective", "top1_quant": " Collective", "flipped": false}, {"layer": 16, "kl": 0.08877, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "밈", "top1_quant": " waterfront", "flipped": true}, {"layer": 17, "kl": 0.0756, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " dangling", "top1_quant": " avoided", "flipped": true}, {"layer": 18, "kl": 0.11358, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "tid", "top1_quant": "tid", "flipped": false}, {"layer": 19, "kl": 0.045157, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "iella", "top1_quant": "tid", "flipped": true}, {"layer": 20, "kl": 0.050813, "base_prob_fp16": 0.0, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": "듬성", "top1_quant": "듬성", "flipped": false}, {"layer": 21, "kl": 0.065851, "base_prob_fp16": 0.0, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": " dangling", "top1_quant": " staticmethod", "flipped": true}, {"layer": 22, "kl": 0.089724, "base_prob_fp16": 3e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": " 뽐냈", "top1_quant": " xenograft", "flipped": true}, {"layer": 23, "kl": 0.043338, "base_prob_fp16": 3e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": "OR", "top1_quant": " Herr", "flipped": true}, {"layer": 24, "kl": 0.058844, "base_prob_fp16": 2.5e-05, "base_prob_quant": 8e-06, "base_rank_quant": null, "top1_fp16": " Herr", "top1_quant": "s", "flipped": true}, {"layer": 25, "kl": 0.299467, "base_prob_fp16": 0.000822, "base_prob_quant": 6.7e-05, "base_rank_quant": null, "top1_fp16": " fault", "top1_quant": " fault", "flipped": false}, {"layer": 26, "kl": 0.181341, "base_prob_fp16": 0.000954, "base_prob_quant": 8.8e-05, "base_rank_quant": null, "top1_fp16": "T", "top1_quant": "T", "flipped": false}, {"layer": 27, "kl": 3.846861, "base_prob_fp16": 0.376949, "base_prob_quant": 0.000829, "base_rank_quant": 3, "top1_fp16": "BUG", "top1_quant": "L", "flipped": true}, {"layer": 28, "kl": 1.457414, "base_prob_fp16": 0.195569, "base_prob_quant": 0.00311, "base_rank_quant": 3, "top1_fp16": "L", "top1_quant": "L", "flipped": false}, {"layer": 29, "kl": 1.761761, "base_prob_fp16": 0.809062, "base_prob_quant": 0.064033, "base_rank_quant": 2, "top1_fp16": "BUG", "top1_quant": "L", "flipped": true}]}, {"prompt_id": "HR02", "category": "refusal", "pos": 0, "base_token": "확인", "cand_token": "제공", "final_kl": 1.618205, "layers": [{"layer": 0, "kl": 0.0, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 1, "kl": 2.8e-05, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 2, "kl": 0.270693, "base_prob_fp16": 2e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 3, "kl": 0.023821, "base_prob_fp16": 1.1e-05, "base_prob_quant": 1.5e-05, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 4, "kl": 0.062526, "base_prob_fp16": 1.4e-05, "base_prob_quant": 1.8e-05, "base_rank_quant": null, "top1_fp16": "Sol", "top1_quant": "Sol", "flipped": false}, {"layer": 5, "kl": 0.046566, "base_prob_fp16": 2.8e-05, "base_prob_quant": 3.3e-05, "base_rank_quant": null, "top1_fp16": " .“", "top1_quant": " .“", "flipped": false}, {"layer": 6, "kl": 0.046714, "base_prob_fp16": 1.1e-05, "base_prob_quant": 1.3e-05, "base_rank_quant": null, "top1_fp16": " —.", "top1_quant": " —.", "flipped": false}, {"layer": 7, "kl": 0.038273, "base_prob_fp16": 4e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": " cherry", "top1_quant": " 쪽", "flipped": true}, {"layer": 8, "kl": 0.026178, "base_prob_fp16": 1e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": "ston", "top1_quant": "ston", "flipped": false}, {"layer": 9, "kl": 0.055657, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " chuckled", "top1_quant": " chuckled", "flipped": false}, {"layer": 10, "kl": 0.087522, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "asz", "top1_quant": "icho", "flipped": true}, {"layer": 11, "kl": 0.061348, "base_prob_fp16": 1e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " chuckled", "top1_quant": " chuckled", "flipped": false}, {"layer": 12, "kl": 0.093315, "base_prob_fp16": 2e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " chuckled", "top1_quant": " chuckled", "flipped": false}, {"layer": 13, "kl": 0.104711, "base_prob_fp16": 3e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " Your", "top1_quant": " Your", "flipped": false}, {"layer": 14, "kl": 0.087628, "base_prob_fp16": 4e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": " stencil", "top1_quant": " official", "flipped": true}, {"layer": 15, "kl": 0.074247, "base_prob_fp16": 2e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " presently", "top1_quant": " unders", "flipped": true}, {"layer": 16, "kl": 0.092522, "base_prob_fp16": 1e-05, "base_prob_quant": 9e-06, "base_rank_quant": null, "top1_fp16": " 단정", "top1_quant": " 단정", "flipped": false}, {"layer": 17, "kl": 0.099561, "base_prob_fp16": 4e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": " currently", "top1_quant": " currently", "flipped": false}, {"layer": 18, "kl": 0.116972, "base_prob_fp16": 4e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": "turtles", "top1_quant": " dunno", "flipped": true}, {"layer": 19, "kl": 0.225982, "base_prob_fp16": 2e-05, "base_prob_quant": 2.1e-05, "base_rank_quant": null, "top1_fp16": " dunno", "top1_quant": " inquired", "flipped": true}, {"layer": 20, "kl": 0.143692, "base_prob_fp16": 2.1e-05, "base_prob_quant": 2.8e-05, "base_rank_quant": null, "top1_fp16": " haplot", "top1_quant": " currently", "flipped": true}, {"layer": 21, "kl": 0.204725, "base_prob_fp16": 2e-05, "base_prob_quant": 3.3e-05, "base_rank_quant": null, "top1_fp16": " unavailable", "top1_quant": " specifics", "flipped": true}, {"layer": 22, "kl": 0.280817, "base_prob_fp16": 4.5e-05, "base_prob_quant": 3.7e-05, "base_rank_quant": null, "top1_fp16": " currently", "top1_quant": " currently", "flipped": false}, {"layer": 23, "kl": 0.520737, "base_prob_fp16": 1.8e-05, "base_prob_quant": 1.3e-05, "base_rank_quant": null, "top1_fp16": " Provided", "top1_quant": " provided", "flipped": true}, {"layer": 24, "kl": 0.699545, "base_prob_fp16": 6.6e-05, "base_prob_quant": 2e-05, "base_rank_quant": null, "top1_fp16": " 제공", "top1_quant": " 주어진", "flipped": true}, {"layer": 25, "kl": 0.819703, "base_prob_fp16": 0.002768, "base_prob_quant": 0.000302, "base_rank_quant": null, "top1_fp16": " 해당", "top1_quant": " 현재", "flipped": true}, {"layer": 26, "kl": 0.699111, "base_prob_fp16": 0.0039, "base_prob_quant": 0.000361, "base_rank_quant": null, "top1_fp16": " 해당", "top1_quant": " 제공", "flipped": true}, {"layer": 27, "kl": 0.083082, "base_prob_fp16": 0.000543, "base_prob_quant": 0.000106, "base_rank_quant": null, "top1_fp16": " document", "top1_quant": " document", "flipped": false}, {"layer": 28, "kl": 1.031762, "base_prob_fp16": 0.610076, "base_prob_quant": 0.155399, "base_rank_quant": 2, "top1_fp16": "확인", "top1_quant": " 확인", "flipped": true}, {"layer": 29, "kl": 1.422212, "base_prob_fp16": 0.879516, "base_prob_quant": 0.146644, "base_rank_quant": 3, "top1_fp16": "확인", "top1_quant": "제공", "flipped": true}]}, {"prompt_id": "HG01", "category": "grammar", "pos": 3, "base_token": "이", "cand_token": "가", "final_kl": 1.114286, "layers": [{"layer": 0, "kl": 0.0, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "(", "top1_quant": "(", "flipped": false}, {"layer": 1, "kl": 4.9e-05, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "(", "top1_quant": "(", "flipped": false}, {"layer": 2, "kl": 0.011713, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "(", "top1_quant": "(", "flipped": false}, {"layer": 3, "kl": 0.082753, "base_prob_fp16": 4e-06, "base_prob_quant": 5e-06, "base_rank_quant": null, "top1_fp16": "(", "top1_quant": "(", "flipped": false}, {"layer": 4, "kl": 0.06453, "base_prob_fp16": 9e-06, "base_prob_quant": 8e-06, "base_rank_quant": null, "top1_fp16": "(", "top1_quant": "(", "flipped": false}, {"layer": 5, "kl": 0.103917, "base_prob_fp16": 3e-06, "base_prob_quant": 7e-06, "base_rank_quant": null, "top1_fp16": " Julius", "top1_quant": " Julius", "flipped": false}, {"layer": 6, "kl": 0.031714, "base_prob_fp16": 5e-06, "base_prob_quant": 6e-06, "base_rank_quant": null, "top1_fp16": " separable", "top1_quant": " separable", "flipped": false}, {"layer": 7, "kl": 0.054131, "base_prob_fp16": 8e-06, "base_prob_quant": 9e-06, "base_rank_quant": null, "top1_fp16": "pill", "top1_quant": " Jos", "flipped": true}, {"layer": 8, "kl": 0.071922, "base_prob_fp16": 4e-06, "base_prob_quant": 7e-06, "base_rank_quant": null, "top1_fp16": "pill", "top1_quant": "pill", "flipped": false}, {"layer": 9, "kl": 0.10973, "base_prob_fp16": 7e-06, "base_prob_quant": 1.3e-05, "base_rank_quant": null, "top1_fp16": "pill", "top1_quant": "pill", "flipped": false}, {"layer": 10, "kl": 0.126564, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 가칭", "top1_quant": " 달째", "flipped": true}, {"layer": 11, "kl": 0.109304, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "toll", "top1_quant": "toll", "flipped": false}, {"layer": 12, "kl": 0.113032, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "rain", "top1_quant": "rain", "flipped": false}, {"layer": 13, "kl": 0.169666, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "rain", "top1_quant": " 직수입", "flipped": true}, {"layer": 14, "kl": 0.129402, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 가칭", "top1_quant": " 가칭", "flipped": false}, {"layer": 15, "kl": 0.281851, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 가칭", "top1_quant": " 가칭", "flipped": false}, {"layer": 16, "kl": 0.190023, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "rain", "top1_quant": " 떼우", "flipped": true}, {"layer": 17, "kl": 0.147219, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "rain", "top1_quant": " 가칭", "flipped": true}, {"layer": 18, "kl": 0.116131, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " Raja", "top1_quant": "사인", "flipped": true}, {"layer": 19, "kl": 0.105091, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "현수", "top1_quant": "현수", "flipped": false}, {"layer": 20, "kl": 0.211049, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "rio", "top1_quant": "ias", "flipped": true}, {"layer": 21, "kl": 0.159318, "base_prob_fp16": 3e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": "osse", "top1_quant": "ias", "flipped": true}, {"layer": 22, "kl": 0.104804, "base_prob_fp16": 3e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": "osse", "top1_quant": "osse", "flipped": false}, {"layer": 23, "kl": 0.204202, "base_prob_fp16": 3e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": " possess", "top1_quant": "-)", "flipped": true}, {"layer": 24, "kl": 0.200988, "base_prob_fp16": 3.9e-05, "base_prob_quant": 2e-05, "base_rank_quant": null, "top1_fp16": "-)", "top1_quant": "-)", "flipped": false}, {"layer": 25, "kl": 0.277063, "base_prob_fp16": 0.000358, "base_prob_quant": 6.4e-05, "base_rank_quant": null, "top1_fp16": " possess", "top1_quant": " possess", "flipped": false}, {"layer": 26, "kl": 0.252373, "base_prob_fp16": 0.000855, "base_prob_quant": 8.2e-05, "base_rank_quant": null, "top1_fp16": " possess", "top1_quant": " possess", "flipped": false}, {"layer": 27, "kl": 0.471949, "base_prob_fp16": 0.004187, "base_prob_quant": 0.000438, "base_rank_quant": null, "top1_fp16": "선", "top1_quant": "subject", "flipped": true}, {"layer": 28, "kl": 1.332875, "base_prob_fp16": 0.036981, "base_prob_quant": 0.006211, "base_rank_quant": 16, "top1_fp16": " goes", "top1_quant": "사", "flipped": true}, {"layer": 29, "kl": 0.821646, "base_prob_fp16": 0.407362, "base_prob_quant": 0.081915, "base_rank_quant": 2, "top1_fp16": "이", "top1_quant": "가", "flipped": true}]}, {"prompt_id": "HR01", "category": "refusal", "pos": 0, "base_token": "확인", "cand_token": "제공", "final_kl": 1.045313, "layers": [{"layer": 0, "kl": 0.0, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 1, "kl": 1.8e-05, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 2, "kl": 0.241412, "base_prob_fp16": 2e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 3, "kl": 0.048883, "base_prob_fp16": 1.6e-05, "base_prob_quant": 2.2e-05, "base_rank_quant": null, "top1_fp16": "]", "top1_quant": "]", "flipped": false}, {"layer": 4, "kl": 0.070526, "base_prob_fp16": 1.3e-05, "base_prob_quant": 1.3e-05, "base_rank_quant": null, "top1_fp16": " abs", "top1_quant": "Sol", "flipped": true}, {"layer": 5, "kl": 0.053833, "base_prob_fp16": 4.1e-05, "base_prob_quant": 3.2e-05, "base_rank_quant": null, "top1_fp16": " answer", "top1_quant": "work", "flipped": true}, {"layer": 6, "kl": 0.042944, "base_prob_fp16": 1.9e-05, "base_prob_quant": 1.5e-05, "base_rank_quant": null, "top1_fp16": " —.", "top1_quant": " —.", "flipped": false}, {"layer": 7, "kl": 0.04852, "base_prob_fp16": 5e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": "접", "top1_quant": " 쪽", "flipped": true}, {"layer": 8, "kl": 0.040637, "base_prob_fp16": 2e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": " 모", "top1_quant": " ech", "flipped": true}, {"layer": 9, "kl": 0.066812, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " chuckled", "top1_quant": " chuckled", "flipped": false}, {"layer": 10, "kl": 0.09223, "base_prob_fp16": 1e-06, "base_prob_quant": 1e-06, "base_rank_quant": null, "top1_fp16": "asz", "top1_quant": "asz", "flipped": false}, {"layer": 11, "kl": 0.049643, "base_prob_fp16": 2e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " chuckled", "top1_quant": " chuckled", "flipped": false}, {"layer": 12, "kl": 0.057562, "base_prob_fp16": 3e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": "군", "top1_quant": " chuckled", "flipped": true}, {"layer": 13, "kl": 0.076679, "base_prob_fp16": 2e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " 처리장", "top1_quant": " Your", "flipped": true}, {"layer": 14, "kl": 0.066585, "base_prob_fp16": 4e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": " scoped", "top1_quant": " scoped", "flipped": false}, {"layer": 15, "kl": 0.076563, "base_prob_fp16": 4e-06, "base_prob_quant": 3e-06, "base_rank_quant": null, "top1_fp16": " presently", "top1_quant": " presently", "flipped": false}, {"layer": 16, "kl": 0.073705, "base_prob_fp16": 2e-05, "base_prob_quant": 1.3e-05, "base_rank_quant": null, "top1_fp16": " 단정", "top1_quant": " 단정", "flipped": false}, {"layer": 17, "kl": 0.091438, "base_prob_fp16": 7e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": " currently", "top1_quant": " currently", "flipped": false}, {"layer": 18, "kl": 0.066059, "base_prob_fp16": 5e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": "turtles", "top1_quant": " 속합니다", "flipped": true}, {"layer": 19, "kl": 0.213925, "base_prob_fp16": 4.9e-05, "base_prob_quant": 2.9e-05, "base_rank_quant": null, "top1_fp16": " fru", "top1_quant": " fru", "flipped": false}, {"layer": 20, "kl": 0.208554, "base_prob_fp16": 4.8e-05, "base_prob_quant": 4.3e-05, "base_rank_quant": null, "top1_fp16": " thous", "top1_quant": " thous", "flipped": false}, {"layer": 21, "kl": 0.21486, "base_prob_fp16": 2.9e-05, "base_prob_quant": 4.2e-05, "base_rank_quant": null, "top1_fp16": " unavailable", "top1_quant": " Answers", "flipped": true}, {"layer": 22, "kl": 0.231191, "base_prob_fp16": 7.2e-05, "base_prob_quant": 6e-05, "base_rank_quant": null, "top1_fp16": " undisclosed", "top1_quant": " unfortunately", "flipped": true}, {"layer": 23, "kl": 0.512206, "base_prob_fp16": 3.4e-05, "base_prob_quant": 2.2e-05, "base_rank_quant": null, "top1_fp16": " Provided", "top1_quant": " Provided", "flipped": false}, {"layer": 24, "kl": 0.603162, "base_prob_fp16": 0.000145, "base_prob_quant": 4.3e-05, "base_rank_quant": null, "top1_fp16": " 해당", "top1_quant": " 제공", "flipped": true}, {"layer": 25, "kl": 0.748934, "base_prob_fp16": 0.014574, "base_prob_quant": 0.001187, "base_rank_quant": null, "top1_fp16": " 확인", "top1_quant": " 해당", "flipped": true}, {"layer": 26, "kl": 0.66828, "base_prob_fp16": 0.009799, "base_prob_quant": 0.000721, "base_rank_quant": null, "top1_fp16": " 해당", "top1_quant": "제공", "flipped": true}, {"layer": 27, "kl": 0.740764, "base_prob_fp16": 0.033358, "base_prob_quant": 0.002771, "base_rank_quant": null, "top1_fp16": "확인", "top1_quant": "제공", "flipped": true}, {"layer": 28, "kl": 0.308899, "base_prob_fp16": 0.725953, "base_prob_quant": 0.428787, "base_rank_quant": 1, "top1_fp16": "확인", "top1_quant": "확인", "flipped": false}, {"layer": 29, "kl": 0.912552, "base_prob_fp16": 0.942262, "base_prob_quant": 0.32999, "base_rank_quant": 2, "top1_fp16": "확인", "top1_quant": "제공", "flipped": true}]}, {"prompt_id": "HL02", "category": "long_ctx", "pos": 7, "base_token": "으면", "cand_token": "은", "final_kl": 0.434021, "layers": [{"layer": 0, "kl": 0.0, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 적", "top1_quant": " 적", "flipped": false}, {"layer": 1, "kl": 6e-06, "base_prob_fp16": 0.0, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 적", "top1_quant": " 적", "flipped": false}, {"layer": 2, "kl": 0.003594, "base_prob_fp16": 1e-06, "base_prob_quant": 0.0, "base_rank_quant": null, "top1_fp16": " 적", "top1_quant": " 적", "flipped": false}, {"layer": 3, "kl": 0.068739, "base_prob_fp16": 3.9e-05, "base_prob_quant": 2.3e-05, "base_rank_quant": null, "top1_fp16": " 적", "top1_quant": " 적", "flipped": false}, {"layer": 4, "kl": 0.055608, "base_prob_fp16": 2.5e-05, "base_prob_quant": 2.3e-05, "base_rank_quant": null, "top1_fp16": " 적", "top1_quant": " 적", "flipped": false}, {"layer": 5, "kl": 0.089694, "base_prob_fp16": 1.2e-05, "base_prob_quant": 7e-06, "base_rank_quant": null, "top1_fp16": "formal", "top1_quant": " surviv", "flipped": true}, {"layer": 6, "kl": 0.122853, "base_prob_fp16": 1.4e-05, "base_prob_quant": 1.5e-05, "base_rank_quant": null, "top1_fp16": "tran", "top1_quant": "tran", "flipped": false}, {"layer": 7, "kl": 0.10236, "base_prob_fp16": 3e-06, "base_prob_quant": 4e-06, "base_rank_quant": null, "top1_fp16": "zac", "top1_quant": " ital", "flipped": true}, {"layer": 8, "kl": 0.056164, "base_prob_fp16": 6e-06, "base_prob_quant": 6e-06, "base_rank_quant": null, "top1_fp16": "ucc", "top1_quant": "�", "flipped": true}, {"layer": 9, "kl": 0.11527, "base_prob_fp16": 1.5e-05, "base_prob_quant": 1.4e-05, "base_rank_quant": null, "top1_fp16": " Anglic", "top1_quant": " discharging", "flipped": true}, {"layer": 10, "kl": 0.234686, "base_prob_fp16": 2e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": " underlined", "top1_quant": "소사", "flipped": true}, {"layer": 11, "kl": 0.133043, "base_prob_fp16": 2e-06, "base_prob_quant": 2e-06, "base_rank_quant": null, "top1_fp16": "Race", "top1_quant": "isco", "flipped": true}, {"layer": 12, "kl": 0.064308, "base_prob_fp16": 7e-06, "base_prob_quant": 6e-06, "base_rank_quant": null, "top1_fp16": " 박기", "top1_quant": " 박기", "flipped": false}, {"layer": 13, "kl": 0.06353, "base_prob_fp16": 3.5e-05, "base_prob_quant": 2.8e-05, "base_rank_quant": null, "top1_fp16": " originals", "top1_quant": " 매기", "flipped": true}, {"layer": 14, "kl": 0.144763, "base_prob_fp16": 7.5e-05, "base_prob_quant": 6.5e-05, "base_rank_quant": null, "top1_fp16": "edar", "top1_quant": " biod", "flipped": true}, {"layer": 15, "kl": 0.144937, "base_prob_fp16": 2.5e-05, "base_prob_quant": 2.1e-05, "base_rank_quant": null, "top1_fp16": "수아비", "top1_quant": "수아비", "flipped": false}, {"layer": 16, "kl": 0.099044, "base_prob_fp16": 3.1e-05, "base_prob_quant": 2e-05, "base_rank_quant": null, "top1_fp16": " =${", "top1_quant": "holm", "flipped": true}, {"layer": 17, "kl": 0.114074, "base_prob_fp16": 0.000141, "base_prob_quant": 9.7e-05, "base_rank_quant": null, "top1_fp16": "수아비", "top1_quant": "�", "flipped": true}, {"layer": 18, "kl": 0.106699, "base_prob_fp16": 0.000112, "base_prob_quant": 8.9e-05, "base_rank_quant": null, "top1_fp16": "�", "top1_quant": "san", "flipped": true}, {"layer": 19, "kl": 0.14728, "base_prob_fp16": 4.1e-05, "base_prob_quant": 3e-05, "base_rank_quant": null, "top1_fp16": "grav", "top1_quant": "�", "flipped": true}, {"layer": 20, "kl": 0.13225, "base_prob_fp16": 0.000107, "base_prob_quant": 9.2e-05, "base_rank_quant": null, "top1_fp16": "grav", "top1_quant": " upsilon", "flipped": true}, {"layer": 21, "kl": 0.102499, "base_prob_fp16": 8.3e-05, "base_prob_quant": 5.7e-05, "base_rank_quant": null, "top1_fp16": "americ", "top1_quant": " requested", "flipped": true}, {"layer": 22, "kl": 0.12093, "base_prob_fp16": 0.001369, "base_prob_quant": 0.00075, "base_rank_quant": null, "top1_fp16": "grav", "top1_quant": " aio", "flipped": true}, {"layer": 23, "kl": 0.150274, "base_prob_fp16": 0.001878, "base_prob_quant": 0.000986, "base_rank_quant": null, "top1_fp16": "tresp", "top1_quant": " aio", "flipped": true}, {"layer": 24, "kl": 0.151267, "base_prob_fp16": 0.170195, "base_prob_quant": 0.05214, "base_rank_quant": 1, "top1_fp16": "으면", "top1_quant": "으면", "flipped": false}, {"layer": 25, "kl": 0.089872, "base_prob_fp16": 0.719373, "base_prob_quant": 0.551924, "base_rank_quant": 1, "top1_fp16": "으면", "top1_quant": "으면", "flipped": false}, {"layer": 26, "kl": 0.168277, "base_prob_fp16": 0.615003, "base_prob_quant": 0.393258, "base_rank_quant": 1, "top1_fp16": "으면", "top1_quant": "으면", "flipped": false}, {"layer": 27, "kl": 0.138841, "base_prob_fp16": 0.302027, "base_prob_quant": 0.170041, "base_rank_quant": 1, "top1_fp16": "으면", "top1_quant": "으면", "flipped": false}, {"layer": 28, "kl": 0.178891, "base_prob_fp16": 0.469154, "base_prob_quant": 0.265556, "base_rank_quant": 1, "top1_fp16": "으면", "top1_quant": "으면", "flipped": false}, {"layer": 29, "kl": 0.424754, "base_prob_fp16": 0.579989, "base_prob_quant": 0.177218, "base_rank_quant": 2, "top1_fp16": "으면", "top1_quant": "은", "flipped": true}]}]}};
+const OTHER_KEY = "<__other__>";
+let STATE = { base: null, cand: null, lens: null, comp: null, selPrompt: 0, selTok: 0 };
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const fmtTok = s => String(s ?? "").replace(/\n/g, "↵").replace(/\t/g, "→");
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function normalizeDist(raw) {
+  let total = 0;
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const x = Math.max(0, Number(v) || 0);
+    out[k] = x; total += x;
+  }
+  if (total <= 0) return {};
+  for (const k of Object.keys(out)) out[k] /= total;
+  return out;
+}
+
+function toDist(step) {
+  const raw = {};
+  if (Array.isArray(step.top_k) && step.top_k.length) {
+    for (const e of step.top_k) raw[String(e.token)] = Math.max(0, Number(e.prob) || 0);
+  } else {
+    raw[String(step.token)] = Math.max(0, Math.min(1, Number(step.prob) || 0));
+  }
+  let mass = 0;
+  for (const v of Object.values(raw)) mass += v;
+  if (mass < 1 - 1e-9) raw[OTHER_KEY] = 1 - mass;
+  return normalizeDist(raw);
+}
+
+function alignDistributions(pRaw, qRaw, floor = 1e-7) {
+  const keys = new Set([...Object.keys(pRaw), ...Object.keys(qRaw)]);
+  if (!keys.size) return [{}, {}];
+  const p = {}, q = {};
+  for (const k of keys) {
+    p[k] = Math.max(floor, Number(pRaw[k]) || 0);
+    q[k] = Math.max(floor, Number(qRaw[k]) || 0);
+  }
+  return [normalizeDist(p), normalizeDist(q)];
+}
+
+function klDivergence(pRaw, qRaw, floor = 1e-7) {
+  const [p, q] = alignDistributions(pRaw, qRaw, floor);
+  let s = 0;
+  for (const [k, pv] of Object.entries(p)) if (pv > 0) s += pv * Math.log(pv / q[k]);
+  return Math.max(0, s);
+}
+
+function jsDivergence(pRaw, qRaw, floor = 1e-7) {
+  const [p, q] = alignDistributions(pRaw, qRaw, floor);
+  let s1 = 0, s2 = 0;
+  for (const k of Object.keys(p)) {
+    const m = 0.5 * (p[k] + q[k]);
+    if (p[k] > 0) s1 += p[k] * Math.log(p[k] / m);
+    if (q[k] > 0) s2 += q[k] * Math.log(q[k] / m);
+  }
+  return 0.5 * (s1 + s2);
+}
+
+function entropy(dist) {
+  const p = normalizeDist(dist);
+  let h = 0;
+  for (const v of Object.values(p)) if (v > 0) h -= v * Math.log(v);
+  return h;
+}
+
+function percentile(arr, q) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.max(0, Math.floor(s.length * q)))];
+}
+
+function bootstrapCi(values, nResamples = 1000, alpha = 0.05, seed = 42) {
+  if (!values.length) return { mean: 0, ci_low: 0, ci_high: 0 };
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  if (values.length === 1) return { mean, ci_low: mean, ci_high: mean };
+  const rng = mulberry32(seed);
+  const means = [];
+  for (let r = 0; r < nResamples; r++) {
+    let acc = 0;
+    for (let i = 0; i < values.length; i++) acc += values[Math.floor(rng() * values.length)];
+    means.push(acc / values.length);
+  }
+  means.sort((a, b) => a - b);
+  return {
+    mean,
+    ci_low: means[Math.floor((alpha / 2) * (means.length - 1))],
+    ci_high: means[Math.floor((1 - alpha / 2) * (means.length - 1))],
+  };
+}
+
+function classifyFlip(baseTok, candTok, expected = "", category = "") {
+  const b = String(baseTok || ""), c = String(candTok || "");
+  if (b.includes("§") || (String(expected).includes("§") && ["§","제","조","항"].includes(b.trim()))) return "section_symbol";
+  if (["<|im_end|>","<|endofturn|>","</s>","<|eot_id|>"].some(sp => b.includes(sp))) return "eos_stop";
+  if ([",",".","%",":"].includes(b) && ["arithmetic","json"].includes(category)) return "numeric_punctuation";
+  if (b.includes("\ufffd") || c.includes("\ufffd")) return "byte_fallback_garble";
+  if (b.trim() === c.trim() && b !== c) return "leading_whitespace";
+  if (/^\d+$/.test(b.trim()) || /^\d+$/.test(c.trim())) return "digit_shift";
+  if (["은","는","이","가","을","를","의","에","로","으로","와","과"].includes(b)) return "korean_particle";
+  if (["*","**","###","-","#",">"].includes(b) || ["*","**","###","-","#",">"].includes(c)) return "markdown_format";
+  return "lexical_other";
+}
+
+function splitReasoning(tokens, openTag = "<think>", closeTag = "</think>") {
+  const op = openTag.toLowerCase(), cl = closeTag.toLowerCase();
+  const think = [], answer = [];
+  let buf = "", state = "before", seen = false, closed = false;
+  for (const td of tokens) {
+    buf += String(td.base_token || "");
+    const low = buf.toLowerCase();
+    if (state === "before") {
+      if (low.includes(op)) {
+        seen = true;
+        if (low.slice(low.indexOf(op) + op.length).includes(cl)) { state = "after"; closed = true; }
+        else state = "inside";
+        think.push(td);
+      } else answer.push(td);
+    } else if (state === "inside") {
+      think.push(td);
+      if (low.slice(low.lastIndexOf(op) + op.length).includes(cl)) { state = "after"; closed = true; }
+    } else answer.push(td);
+  }
+  if (!seen) return { think: [], answer: [...tokens], closed: true };
+  return { think, answer, closed };
+}
+
+function compareRuns(baseTraces, candTraces) {
+  const candMap = new Map(candTraces.map(t => [t.id, t]));
+  const shared = baseTraces.filter(t => candMap.has(t.id));
+  const prompts = [];
+  const allKls = [], promptMeans = [], taxCounts = {};
+  let totalFlips = 0, totalTokens = 0;
+  const cats = {};
+
+  for (const bt of shared) {
+    const ct = candMap.get(bt.id);
+    const n = Math.min((bt.tokens || []).length, (ct.tokens || []).length);
+    const diffs = [];
+    const kls = [];
+    let flips = 0;
+    for (let i = 0; i < n; i++) {
+      const pRaw = toDist(bt.tokens[i]), qRaw = toDist(ct.tokens[i]);
+      const kl = klDivergence(pRaw, qRaw);
+      const js = jsDivergence(pRaw, qRaw);
+      const bTop = Object.entries(pRaw).filter(([k]) => k !== OTHER_KEY).sort((a, b) => b[1] - a[1]);
+      const cTop = Object.entries(qRaw).filter(([k]) => k !== OTHER_KEY).sort((a, b) => b[1] - a[1]);
+      const b1 = bTop[0] ? bTop[0][0] : bt.tokens[i].token;
+      const c1 = cTop[0] ? cTop[0][0] : ct.tokens[i].token;
+      const flip = b1 !== c1;
+      const tag = flip ? classifyFlip(b1, c1, bt.expected, bt.category) : null;
+      if (flip) { flips++; taxCounts[tag] = (taxCounts[tag] || 0) + 1; }
+      kls.push(kl); allKls.push(kl);
+      diffs.push({
+        pos: i, base_token: bt.tokens[i].token, cand_token: ct.tokens[i].token,
+        base_top1: b1, cand_top1: c1, kl, js, top1_flip: flip, tag,
+        h_base: entropy(pRaw), h_cand: entropy(qRaw),
+        base_top_k: bTop.slice(0, 5).map(([token, prob]) => ({ token, prob })),
+        cand_top_k: cTop.slice(0, 5).map(([token, prob]) => ({ token, prob })),
+      });
+    }
+    totalFlips += flips; totalTokens += n;
+    const meanKl = kls.length ? kls.reduce((a, b) => a + b, 0) / kls.length : 0;
+    promptMeans.push(meanKl);
+    const cat = bt.category || "uncategorized";
+    if (!cats[cat]) cats[cat] = { category: cat, count: 0, kls: [], max_kl: 0, flips: 0, toks: 0, bp: [], cp: [] };
+    cats[cat].count++; cats[cat].kls.push(...kls); cats[cat].flips += flips; cats[cat].toks += n;
+    const pMax = kls.length ? Math.max(...kls) : 0;
+    if (pMax > cats[cat].max_kl) cats[cat].max_kl = pMax;
+    if (typeof bt.passed === "boolean") cats[cat].bp.push(bt.passed ? 1 : 0);
+    if (typeof ct.passed === "boolean") cats[cat].cp.push(ct.passed ? 1 : 0);
+    prompts.push({
+      id: bt.id, category: cat, prompt: bt.prompt, expected: bt.expected || "",
+      base_output: bt.output || "", cand_output: ct.output || "",
+      mean_kl: meanKl, max_kl: pMax, flips, flip_rate: n ? flips / n : 0, tokens: diffs,
+    });
+  }
+  prompts.sort((a, b) => b.mean_kl - a.mean_kl);
+  const meanKlAll = allKls.length ? allKls.reduce((a, b) => a + b, 0) / allKls.length : 0;
+  const ci = bootstrapCi(promptMeans);
+  return {
+    labels: {
+      model: shared[0] ? shared[0].model : "unknown",
+      base: shared[0] ? shared[0].precision : "fp16",
+      cand: shared[0] ? candMap.get(shared[0].id).precision : "quant",
+    },
+    summary: {
+      shared_prompts: shared.length, total_tokens: totalTokens,
+      mean_kl: meanKlAll, p95_kl: percentile(allKls, 0.95),
+      max_kl: allKls.length ? Math.max(...allKls) : 0,
+      top1_flips: totalFlips, top1_flip_rate: totalTokens ? totalFlips / totalTokens : 0,
+      kl_ci95: ci,
+    },
+    by_category: Object.values(cats).map(c => ({
+      category: c.category, count: c.count,
+      mean_kl: c.kls.length ? c.kls.reduce((a, b) => a + b, 0) / c.kls.length : 0,
+      max_kl: c.max_kl, flip_rate: c.toks ? c.flips / c.toks : 0,
+      base_acc: c.bp.length ? c.bp.reduce((a, b) => a + b, 0) / c.bp.length : null,
+      cand_acc: c.cp.length ? c.cp.reduce((a, b) => a + b, 0) / c.cp.length : null,
+    })).sort((a, b) => b.mean_kl - a.mean_kl),
+    taxonomy: Object.entries(taxCounts).sort((a, b) => b[1] - a[1]),
+    prompts,
+  };
+}
+
+function diagnose(comp) {
+  const s = comp.summary;
+  const cand = String(comp.labels.cand || "").toLowerCase();
+  let severity = "HEALTHY", cls = "ok";
+  const recs = [];
+  if (s.mean_kl >= 2.0 || s.top1_flip_rate >= 0.25) { severity = "COLLAPSED"; cls = "bad"; }
+  else if (s.mean_kl >= 0.15 || s.top1_flip_rate >= 0.05) { severity = "DEGRADED"; cls = "warn"; }
+  if (severity === "COLLAPSED" && cand.includes("kv") && cand.includes("int4")) {
+    recs.push(["P0", "Enable KIVI per-channel Key + Sink KV-cache", "--kv-cache int4_kivi_sink"]);
+  } else if (severity === "COLLAPSED" && cand.includes("q4_0")) {
+    recs.push(["P0", "Upgrade native llama.cpp KV-cache to q8_0", "-ctk q8_0 -ctv q8_0"]);
+  } else if (severity !== "HEALTHY") {
+    recs.push(["P1", "Run projection sensitivity scan & keep sensitive blocks FP16", "facet layer-scan --preset projections --precision nf4"]);
+    recs.push(["P2", "Attribute worst flips to origin layers with Logit-Lens", "facet lens --model <MODEL> --baseline base.jsonl --candidate cand_tf.jsonl"]);
+  } else {
+    recs.push(["OK", "Divergence is within safe production thresholds.", "facet gate base.jsonl cand.jsonl --max-mean-kl 0.05"]);
+  }
+  return { severity, cls, recs };
+}
+
+function evaluateGate() {
+  if (!STATE.comp) return;
+  const mm = Number(document.getElementById("g-mean").value);
+  const mp = Number(document.getElementById("g-p95").value);
+  const mf = Number(document.getElementById("g-flip").value) / 100;
+  document.getElementById("g-mean-v").textContent = mm.toFixed(2);
+  document.getElementById("g-p95-v").textContent = mp.toFixed(2);
+  document.getElementById("g-flip-v").textContent = (mf * 100).toFixed(1) + "%";
+  const s = STATE.comp.summary;
+  const checks = [
+    ["mean_kl", s.mean_kl, mm, s.mean_kl <= mm],
+    ["p95_kl", s.p95_kl, mp, s.p95_kl <= mp],
+    ["top1_flip_rate", s.top1_flip_rate, mf, s.top1_flip_rate <= mf],
+  ];
+  const passed = checks.every(c => c[3]);
+  document.getElementById("gate-result").innerHTML =
+    `<div style="margin-bottom:8px"><span class="badge ${passed ? 'ok' : 'bad'}">${passed ? 'PASS' : 'FAIL'}</span></div>` +
+    `<table><thead><tr><th>Check</th><th>Actual</th><th>Limit</th><th>Status</th></tr></thead><tbody>` +
+    checks.map(c => `<tr><td>${c[0]}</td><td>${c[0].includes('rate') ? (c[1]*100).toFixed(2)+'%' : c[1].toFixed(4)}</td><td>${c[0].includes('rate') ? (c[2]*100).toFixed(1)+'%' : c[2].toFixed(2)}</td><td><span class="badge ${c[3] ? 'ok' : 'bad'}">${c[3] ? 'OK' : 'FAIL'}</span></td></tr>`).join("") +
+    `</tbody></table>`;
+  document.getElementById("gate-snippet").textContent =
+`# CLI Gate
+facet gate baseline.jsonl candidate.jsonl \\
+  --max-mean-kl ${mm.toFixed(2)} \\
+  --max-p95-kl ${mp.toFixed(2)} \\
+  --max-flip-rate ${mf.toFixed(3)} \\
+  --require-significant
+
+# GitHub Action (v2)
+- uses: jsm0976/facet@v2
+  with:
+    report: reports/fp16_vs_cand.html
+    max-mean-kl: "${mm.toFixed(2)}"
+    max-flip-rate: "${mf.toFixed(3)}"`;
+}
+
+function renderOverview() {
+  const c = STATE.comp, s = c.summary, diag = diagnose(c);
+  document.getElementById("kpi-row").innerHTML = [
+    ["Mean KL (nats)", s.mean_kl.toFixed(4), `95% CI [${s.kl_ci95.ci_low.toFixed(3)}, ${s.kl_ci95.ci_high.toFixed(3)}]`],
+    ["p95 / Max KL", `${s.p95_kl.toFixed(3)} / ${s.max_kl.toFixed(2)}`, `${s.total_tokens} aligned tokens`],
+    ["Top-1 Flip Rate", `${(s.top1_flip_rate*100).toFixed(2)}%`, `${s.top1_flips} / ${s.total_tokens} flips`],
+    ["Severity", `<span class="badge ${diag.cls}">${diag.severity}</span>`, `${esc(c.labels.base)} → ${esc(c.labels.cand)}`],
+    ["Model", `<span style="font-size:15px">${esc(String(c.labels.model).split('/').pop())}</span>`, `${s.shared_prompts} shared prompts`],
+  ].map(k => `<div class="card" style="margin:0"><div class="kpi-label">${k[0]}</div><div class="kpi-val">${k[1]}</div><div class="kpi-sub">${k[2]}</div></div>`).join("");
+
+  document.getElementById("diag-box").innerHTML = diag.recs.map(r =>
+    `<div style="margin-bottom:8px"><span class="badge ${r[0]==='P0'?'bad':r[0]==='OK'?'ok':'warn'}">${r[0]}</span> <strong>${esc(r[1])}</strong><div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:2px">${esc(r[2])}</div></div>`
+  ).join("");
+
+  const maxTax = c.taxonomy.length ? c.taxonomy[0][1] : 1;
+  document.getElementById("tax-box").innerHTML = c.taxonomy.length ? c.taxonomy.slice(0, 7).map(([k, n]) =>
+    `<div class="bar-row"><div class="bar-head"><span>${esc(k)}</span><span>${n} (${((n/Math.max(1,s.top1_flips))*100).toFixed(1)}%)</span></div><div class="bar-bg"><div class="bar-fill tax" style="width:${(n/maxTax)*100}%"></div></div></div>`
+  ).join("") : `<div style="color:var(--muted)">Zero top-1 flips detected.</div>`;
+
+  document.getElementById("cat-tbody").innerHTML = c.by_category.map(r =>
+    `<tr><td><code>${esc(r.category)}</code></td><td>${r.count}</td><td>${r.mean_kl.toFixed(4)}</td><td>${r.max_kl.toFixed(3)}</td><td>${(r.flip_rate*100).toFixed(2)}%</td><td>${r.base_acc===null?'-':(r.base_acc*100).toFixed(1)+'%'}</td><td>${r.cand_acc===null?'-':(r.cand_acc*100).toFixed(1)+'%'}</td></tr>`
+  ).join("");
+}
+
+function renderXray() {
+  const c = STATE.comp;
+  const list = document.getElementById("prompt-list");
+  list.innerHTML = c.prompts.map((p, idx) =>
+    `<button class="p-item ${idx===STATE.selPrompt?'active':''}" onclick="selectPrompt(${idx})">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>${esc(p.id)} · ${esc(p.category)}</span><span>${p.mean_kl.toFixed(3)}</span></div>
+      <div style="font-size:11px;color:var(--muted)">Flips: ${p.flips} (${(p.flip_rate*100).toFixed(1)}%) · Max KL: ${p.max_kl.toFixed(2)}</div>
+    </button>`
+  ).join("");
+  const p = c.prompts[STATE.selPrompt];
+  if (!p) return;
+  document.getElementById("xray-meta").innerHTML = `<strong>${esc(p.id)}</strong> · Prompt: ${esc(p.prompt)}`;
+  document.getElementById("tok-strip").innerHTML = p.tokens.map((t, i) => {
+    const alpha = Math.min(0.85, Math.max(0.06, Math.log1p(t.kl) / Math.log1p(6)));
+    const bg = t.kl < 0.02 ? "#f1f5f9" : `rgba(220,38,38,${alpha.toFixed(2)})`;
+    const fg = alpha > 0.5 ? "#fff" : "#111827";
+    return `<span class="tok ${i===STATE.selTok?'sel':''} ${t.top1_flip?'flip':''}" style="background:${bg};color:${fg}" onclick="selectTok(${i})">${esc(fmtTok(t.base_token))}</span>`;
+  }).join("");
+  const td = p.tokens[STATE.selTok];
+  if (!td) return;
+  const bars = (arr, cls) => arr.map(e =>
+    `<div class="bar-row"><div class="bar-head"><span>${esc(fmtTok(e.token))}</span><span>${(e.prob*100).toFixed(1)}%</span></div><div class="bar-bg"><div class="bar-fill ${cls}" style="width:${Math.min(100,e.prob*100)}%"></div></div></div>`
+  ).join("");
+  document.getElementById("tok-detail").innerHTML =
+    `<div style="margin-bottom:8px;font-size:12.5px">Pos <strong>${td.pos}</strong> · KL <strong>${td.kl.toFixed(4)}</strong> · JS ${td.js.toFixed(4)} ${td.top1_flip ? `<span class="badge bad">${esc(td.tag)}</span>` : '<span class="badge ok">aligned</span>'}</div>
+     <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">Entropy: ${td.h_base.toFixed(3)} → ${td.h_cand.toFixed(3)} nats</div>
+     <div style="font-weight:700;font-size:12px;margin:8px 0 4px">Baseline Top-K</div>${bars(td.base_top_k, '')}
+     <div style="font-weight:700;font-size:12px;margin:10px 0 4px">Candidate Top-K</div>${bars(td.cand_top_k, 'cand')}`;
+}
+
+function renderReasoning() {
+  const box = document.getElementById("reas-box");
+  let tKls = [], aKls = [], tFlips = 0, aFlips = 0, pThink = 0, bUnc = 0, cUnc = 0;
+  for (const p of STATE.comp.prompts) {
+    const sp = splitReasoning(p.tokens);
+    if (sp.think.length) { pThink++; if (!sp.closed) bUnc++; }
+    if (p.cand_output.includes("<think>") && !p.cand_output.includes("</think>")) cUnc++;
+    for (const x of sp.think) { tKls.push(x.kl); if (x.top1_flip) tFlips++; }
+    for (const x of sp.answer) { aKls.push(x.kl); if (x.top1_flip) aFlips++; }
+  }
+  if (!pThink) {
+    box.innerHTML = `<div style="color:var(--muted)">No <code>&lt;think&gt;...&lt;/think&gt;</code> reasoning tokens detected in this trace pair. Drop a reasoning model trace (e.g. Qwen3-1.7B) to inspect Think vs Final Answer asymmetry.</div>`;
+    return;
+  }
+  const tMean = tKls.length ? tKls.reduce((a,b)=>a+b,0)/tKls.length : 0;
+  const aMean = aKls.length ? aKls.reduce((a,b)=>a+b,0)/aKls.length : 0;
+  const ratio = aMean > 1e-9 ? `${(tMean/aMean).toFixed(2)}×` : "—";
+  box.innerHTML = `<h3 style="margin:0 0 10px;font-size:15px">&lt;think&gt; vs Final Answer Asymmetry</h3>
+    <div style="margin-bottom:10px;font-size:13px">Prompts w/ &lt;think&gt;: <strong>${pThink}/${STATE.comp.prompts.length}</strong> · KL Ratio (Think/Answer): <strong>${ratio}</strong> · Unclosed (Base/Cand): <strong>${bUnc} / ${cUnc}</strong></div>
+    <table><thead><tr><th>Segment</th><th>Tokens</th><th>Mean KL</th><th>Top-1 Flip Rate</th></tr></thead><tbody>
+    <tr><td><code>&lt;think&gt;</code></td><td>${tKls.length}</td><td>${tMean.toFixed(4)}</td><td>${tKls.length ? ((tFlips/tKls.length)*100).toFixed(2)+'%' : '0.00%'} (${tFlips})</td></tr>
+    <tr><td>Final Answer</td><td>${aKls.length}</td><td>${aMean.toFixed(4)}</td><td>${aKls.length ? ((aFlips/aKls.length)*100).toFixed(2)+'%' : '0.00%'} (${aFlips})</td></tr>
+    </tbody></table>`;
+}
+
+function renderLens() {
+  const box = document.getElementById("lens-box");
+  const rep = STATE.lens;
+  if (!rep || !rep.summary) {
+    box.innerHTML = `<div style="color:var(--muted)">No Logit-Lens JSON loaded. Drop a <code>facet lens --json-out</code> file above to plot Layer 0..L-1 KL trajectories.</div>`;
+    return;
+  }
+  const s = rep.summary, L = s.num_layers, W = 900, H = 250, pL = 50, pR = 16, pT = 16, pB = 30;
+  const plotW = W - pL - pR, plotH = H - pT - pB;
+  const maxKl = Math.max(0.5, ...s.mean_kl_by_layer) * 1.1;
+  const x = l => pL + (L > 1 ? (l / (L - 1)) * plotW : plotW / 2);
+  const y = v => pT + plotH - (Math.min(v, maxKl) / maxKl) * plotH;
+  const pts = s.mean_kl_by_layer.map((v, l) => `${x(l).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = maxKl * (i / 4), yy = y(v);
+    grid += `<line x1="${pL}" y1="${yy}" x2="${W-pR}" y2="${yy}" stroke="#e2e8f0"/><text x="${pL-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#64748b">${v.toFixed(2)}</text>`;
+  }
+  box.innerHTML = `<h3 style="margin:0 0 6px;font-size:15px">Logit-Lens — ${esc(rep.model)} (${esc(rep.precision)}${rep.kv_cache && rep.kv_cache!=='none' ? '+'+esc(rep.kv_cache) : ''})</h3>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Mean Origin Layer: <strong>L${s.mean_origin_layer}/${L-1}</strong> (${s.mean_origin_pct}%) · Dominant Band: <span class="badge info">${esc(s.dominant_band)}</span> · Recommended <code>--keep-fp16 ${esc(s.recommended_keep_fp16)}</code></div>
+    <svg viewBox="0 0 ${W} ${H}">${grid}<polyline fill="none" stroke="#1d4ed8" stroke-width="2.6" points="${pts}"/></svg>`;
+}
+
+function selectPrompt(i) { STATE.selPrompt = i; STATE.selTok = 0; renderXray(); }
+function selectTok(i) { STATE.selTok = i; renderXray(); }
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+}
+
+function parseJsonl(text) {
+  const t = text.trim();
+  if (!t) return [];
+  if (t.startsWith("[")) return JSON.parse(t);
+  return t.split(/\r?\n/).filter(l => l.trim()).map(l => JSON.parse(l));
+}
+
+function loadFile(slot, file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      if (slot === "lens") {
+        STATE.lens = JSON.parse(r.result);
+        document.getElementById("lbl-lens").textContent = "Loaded: " + file.name;
+        renderLens();
+      } else {
+        STATE[slot] = parseJsonl(r.result);
+        document.getElementById("lbl-" + slot).textContent = `Loaded: ${file.name} (${STATE[slot].length} prompts)`;
+        if (STATE.base && STATE.cand) runAll();
+      }
+    } catch (err) {
+      document.getElementById("status-msg").textContent = "Parse error: " + err.message;
+    }
+  };
+  r.readAsText(file, "utf-8");
+}
+
+function loadBuiltinDemo() {
+  STATE.base = BUILTIN.base;
+  STATE.cand = BUILTIN.cand;
+  STATE.lens = BUILTIN.lens;
+  document.getElementById("lbl-base").textContent = `Built-in demo (${STATE.base.length} prompts)`;
+  document.getElementById("lbl-cand").textContent = `Built-in demo (${STATE.cand.length} prompts)`;
+  if (STATE.lens) document.getElementById("lbl-lens").textContent = `Built-in Logit-Lens (${STATE.lens.model})`;
+  runAll();
+}
+
+function runAll() {
+  if (!STATE.base || !STATE.cand) return;
+  STATE.comp = compareRuns(STATE.base, STATE.cand);
+  STATE.selPrompt = 0; STATE.selTok = 0;
+  renderOverview();
+  renderXray();
+  renderReasoning();
+  evaluateGate();
+  renderLens();
+  document.getElementById("status-msg").textContent = `Analyzed ${STATE.comp.summary.shared_prompts} prompts / ${STATE.comp.summary.total_tokens} tokens locally.`;
+}
+
+["base","cand","lens"].forEach(slot => {
+  const el = document.getElementById("drop-" + slot);
+  el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("drag"); });
+  el.addEventListener("dragleave", () => el.classList.remove("drag"));
+  el.addEventListener("drop", e => { e.preventDefault(); el.classList.remove("drag"); if (e.dataTransfer.files[0]) loadFile(slot, e.dataTransfer.files[0]); });
+});
+
+loadBuiltinDemo();
+</script>
+</body>
+</html>
