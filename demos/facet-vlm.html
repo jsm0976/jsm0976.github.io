@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>facet VLM Ablation — Qwen2.5-VL-3B-Instruct</title>
+<style>
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f8fb; color: #16202e; }
+header { background: #fff; border-bottom: 1px solid #dce3ec; padding: 16px 24px; }
+header h1 { margin: 0 0 4px; font-size: 20px; }
+.sub { font-size: 13px; color: #5b6778; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #dce3ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.klbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6778; }
+.kval { font-size: 22px; font-weight: 700; margin-top: 3px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+svg { width: 100%; height: auto; display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+.rec { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #1e3a8a; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>facet VLM Ablation — Qwen2.5-VL-3B-Instruct</h1>
+  <div class="sub"><code>Qwen/Qwen2.5-VL-3B-Instruct</code> · <code>Qwen2_5_VLForConditionalGeneration</code> · 12 multimodal items</div>
+</header>
+<div class="wrap">
+  <div class="rec"><strong>Recommendation:</strong> LLM decoder dominates quantization drift. Quantizing the Vision encoder alone is relatively safe; focus mixed-precision recovery (e.g., FP16 sensitive LLM blocks) on the language backbone.</div>
+  <div class="kpis">
+    <div class="card" style="margin:0"><div class="klbl">Dominant Component</div><div class="kval">LLM</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Vision-Only KL</div><div class="kval">0.0009 <span style="font-size:13px;color:#64748b">(9.0%)</span></div></div>
+    <div class="card" style="margin:0"><div class="klbl">LLM-Only KL</div><div class="kval">0.0091 <span style="font-size:13px;color:#64748b">(91.0%)</span></div></div>
+    <div class="card" style="margin:0"><div class="klbl">Both NF4 KL</div><div class="kval">0.0118</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Interaction Δ KL</div><div class="kval">+0.0018</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Mean KL Divergence by Condition (nats)</h3><svg id="kl-svg" viewBox="0 0 520 230"></svg></div>
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">VRAM Footprint by Condition (MB)</h3><svg id="vram-svg" viewBox="0 0 520 230"></svg></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">4-Way Factorial Matrix</h3>
+    <table><thead><tr><th>Condition</th><th>Mean KL</th><th>Top-1 Flip</th><th>Accuracy</th><th>VRAM (MB)</th><th>Vision Q/FP16</th><th>LLM Q/FP16</th></tr></thead><tbody id="cond-body"></tbody></table>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">Accuracy by Task</h3>
+    <table><thead><tr><th>Task</th><th>n</th><th>fp16_all</th><th>nf4_vision_only</th><th>nf4_llm_only</th><th>nf4_all</th></tr></thead><tbody id="task-body"></tbody></table>
+  </div>
+</div>
+<script>
+const VLM = {"model": "Qwen/Qwen2.5-VL-3B-Instruct", "architecture": "Qwen2_5_VLForConditionalGeneration", "items_count": 12, "vision_linear_modules": 162, "llm_linear_modules": 252, "other_linear_modules": 1, "runs": {"fp16_all": {"mean_kl": 0.0, "top1_flip_rate": 0.0, "passed": 12, "total": 12, "accuracy": 1.0, "vram_mb": 7161.4, "by_task": {"ocr_receipt": {"count": 3, "passed": 3, "accuracy": 1.0}, "bar_chart": {"count": 3, "passed": 3, "accuracy": 1.0}, "table_lookup": {"count": 3, "passed": 3, "accuracy": 1.0}, "korean_doc": {"count": 3, "passed": 3, "accuracy": 1.0}}, "samples": [{"id": "VLM_REC_01", "task": "ocr_receipt", "passed": true, "output": "$34"}, {"id": "VLM_REC_02", "task": "ocr_receipt", "passed": true, "output": "$29"}, {"id": "VLM_REC_03", "task": "ocr_receipt", "passed": true, "output": "$62"}, {"id": "VLM_BAR_01", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is March, with a numeric value of 95 units sold."}, {"id": "VLM_BAR_02", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is \"DB\", with a numeric value of 84 ms."}, {"id": "VLM_BAR_03", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is Beta, with a numeric value of 88."}, {"id": "VLM_TBL_01", "task": "table_lookup", "passed": true, "output": "The price of model S700 is $599."}, {"id": "VLM_TBL_02", "task": "table_lookup", "passed": true, "output": "The Owner of version v2.0 is Jisu."}, {"id": "VLM_TBL_03", "task": "table_lookup", "passed": true, "output": "The Stock count for SKU K-204 is 312."}, {"id": "VLM_KO_01", "task": "korean_doc", "passed": true, "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"}, {"id": "VLM_KO_02", "task": "korean_doc", "passed": true, "output": "1,450,000원"}, {"id": "VLM_KO_03", "task": "korean_doc", "passed": true, "output": "제2조에 적힌 하루당 연체료 금액은 500원입니다."}], "vision_quantized_layers": 0, "vision_fp16_layers": 162, "llm_quantized_layers": 0, "llm_fp16_layers": 252}, "nf4_vision_only": {"mean_kl": 0.000904, "top1_flip_rate": 0.010582, "top1_flips": 2, "total_tokens": 189, "passed": 12, "total": 12, "accuracy": 1.0, "vram_mb": 6371.6, "by_task": {"ocr_receipt": {"count": 3, "passed": 3, "accuracy": 1.0}, "bar_chart": {"count": 3, "passed": 3, "accuracy": 1.0}, "table_lookup": {"count": 3, "passed": 3, "accuracy": 1.0}, "korean_doc": {"count": 3, "passed": 3, "accuracy": 1.0}}, "samples": [{"id": "VLM_REC_01", "task": "ocr_receipt", "passed": true, "output": "$34"}, {"id": "VLM_REC_02", "task": "ocr_receipt", "passed": true, "output": "$29"}, {"id": "VLM_REC_03", "task": "ocr_receipt", "passed": true, "output": "$62"}, {"id": "VLM_BAR_01", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is March, and its numeric value is 95."}, {"id": "VLM_BAR_02", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is \"DB\", and its numeric value is 84 ms."}, {"id": "VLM_BAR_03", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is Beta, with a numeric value of 88."}, {"id": "VLM_TBL_01", "task": "table_lookup", "passed": true, "output": "The price of the S700 model is $599."}, {"id": "VLM_TBL_02", "task": "table_lookup", "passed": true, "output": "The Owner of version v2.0 is Jisu."}, {"id": "VLM_TBL_03", "task": "table_lookup", "passed": true, "output": "The Stock count for SKU K-204 is 312."}, {"id": "VLM_KO_01", "task": "korean_doc", "passed": true, "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"}, {"id": "VLM_KO_02", "task": "korean_doc", "passed": true, "output": "1,450,000원"}, {"id": "VLM_KO_03", "task": "korean_doc", "passed": true, "output": "제2조에 적힌 하루당 연체료 금액은 500원입니다."}], "vision_quantized_layers": 162, "vision_fp16_layers": 0, "llm_quantized_layers": 0, "llm_fp16_layers": 252}, "nf4_llm_only": {"mean_kl": 0.009094, "top1_flip_rate": 0.031746, "top1_flips": 6, "total_tokens": 189, "passed": 12, "total": 12, "accuracy": 1.0, "vram_mb": 3411.2, "by_task": {"ocr_receipt": {"count": 3, "passed": 3, "accuracy": 1.0}, "bar_chart": {"count": 3, "passed": 3, "accuracy": 1.0}, "table_lookup": {"count": 3, "passed": 3, "accuracy": 1.0}, "korean_doc": {"count": 3, "passed": 3, "accuracy": 1.0}}, "samples": [{"id": "VLM_REC_01", "task": "ocr_receipt", "passed": true, "output": "$34"}, {"id": "VLM_REC_02", "task": "ocr_receipt", "passed": true, "output": "$29"}, {"id": "VLM_REC_03", "task": "ocr_receipt", "passed": true, "output": "$62"}, {"id": "VLM_BAR_01", "task": "bar_chart", "passed": true, "output": "The category with the highest bar is March, and its numeric value is 95."}, {"id": "VLM_BAR_02", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is \"DB\" with a numeric value of 84 ms."}, {"id": "VLM_BAR_03", "task": "bar_chart", "passed": true, "output": "The category with the highest bar is Beta, and its numeric value is 88."}, {"id": "VLM_TBL_01", "task": "table_lookup", "passed": true, "output": "The price of the S700 model is $599."}, {"id": "VLM_TBL_02", "task": "table_lookup", "passed": true, "output": "The Owner of version v2.0 is Jisu."}, {"id": "VLM_TBL_03", "task": "table_lookup", "passed": true, "output": "The Stock count for SKU K-204 is 312."}, {"id": "VLM_KO_01", "task": "korean_doc", "passed": true, "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"}, {"id": "VLM_KO_02", "task": "korean_doc", "passed": true, "output": "1,450,000"}, {"id": "VLM_KO_03", "task": "korean_doc", "passed": true, "output": "하루당 500원 부과"}], "vision_quantized_layers": 0, "vision_fp16_layers": 162, "llm_quantized_layers": 252, "llm_fp16_layers": 0}, "nf4_all": {"mean_kl": 0.011825, "top1_flip_rate": 0.037037, "top1_flips": 7, "total_tokens": 189, "passed": 12, "total": 12, "accuracy": 1.0, "vram_mb": 2467.3, "by_task": {"ocr_receipt": {"count": 3, "passed": 3, "accuracy": 1.0}, "bar_chart": {"count": 3, "passed": 3, "accuracy": 1.0}, "table_lookup": {"count": 3, "passed": 3, "accuracy": 1.0}, "korean_doc": {"count": 3, "passed": 3, "accuracy": 1.0}}, "samples": [{"id": "VLM_REC_01", "task": "ocr_receipt", "passed": true, "output": "$34"}, {"id": "VLM_REC_02", "task": "ocr_receipt", "passed": true, "output": "$29"}, {"id": "VLM_REC_03", "task": "ocr_receipt", "passed": true, "output": "$62"}, {"id": "VLM_BAR_01", "task": "bar_chart", "passed": true, "output": "The category with the highest bar is March, and its numeric value is 95."}, {"id": "VLM_BAR_02", "task": "bar_chart", "passed": true, "output": "The category with the highest bar in the chart is \"DB\" with a numeric value of 84 ms."}, {"id": "VLM_BAR_03", "task": "bar_chart", "passed": true, "output": "The category with the highest bar is \"Beta,\" and its numeric value is 88."}, {"id": "VLM_TBL_01", "task": "table_lookup", "passed": true, "output": "The price of model S700 is $599."}, {"id": "VLM_TBL_02", "task": "table_lookup", "passed": true, "output": "The Owner of version v2.0 is Jisu."}, {"id": "VLM_TBL_03", "task": "table_lookup", "passed": true, "output": "The Stock count for SKU K-204 is 312."}, {"id": "VLM_KO_01", "task": "korean_doc", "passed": true, "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"}, {"id": "VLM_KO_02", "task": "korean_doc", "passed": true, "output": "1,450,000"}, {"id": "VLM_KO_03", "task": "korean_doc", "passed": true, "output": "하루당 500원 부과됩니다."}], "vision_quantized_layers": 162, "vision_fp16_layers": 0, "llm_quantized_layers": 252, "llm_fp16_layers": 0}}, "summary": {"vision_kl": 0.000904, "llm_kl": 0.009094, "both_kl": 0.011825, "vision_kl_share_pct": 9.04, "llm_kl_share_pct": 90.96, "interaction_kl": 0.001827, "dominant_component": "llm", "recommendation": "LLM decoder dominates quantization drift. Quantizing the Vision encoder alone is relatively safe; focus mixed-precision recovery (e.g., FP16 sensitive LLM blocks) on the language backbone.", "conditions": [{"condition": "fp16_all", "mean_kl": 0.0, "top1_flip_rate": 0.0, "accuracy": 1.0, "passed": 12, "total": 12, "vram_mb": 7161.4, "vram_saved_mb": 0.0, "vision_quantized_layers": 0, "vision_fp16_layers": 162, "llm_quantized_layers": 0, "llm_fp16_layers": 252}, {"condition": "nf4_vision_only", "mean_kl": 0.000904, "top1_flip_rate": 0.010582, "accuracy": 1.0, "passed": 12, "total": 12, "vram_mb": 6371.6, "vram_saved_mb": 789.8, "vision_quantized_layers": 162, "vision_fp16_layers": 0, "llm_quantized_layers": 0, "llm_fp16_layers": 252}, {"condition": "nf4_llm_only", "mean_kl": 0.009094, "top1_flip_rate": 0.031746, "accuracy": 1.0, "passed": 12, "total": 12, "vram_mb": 3411.2, "vram_saved_mb": 3750.2, "vision_quantized_layers": 0, "vision_fp16_layers": 162, "llm_quantized_layers": 252, "llm_fp16_layers": 0}, {"condition": "nf4_all", "mean_kl": 0.011825, "top1_flip_rate": 0.037037, "accuracy": 1.0, "passed": 12, "total": 12, "vram_mb": 2467.3, "vram_saved_mb": 4694.1, "vision_quantized_layers": 162, "vision_fp16_layers": 0, "llm_quantized_layers": 252, "llm_fp16_layers": 0}], "by_task": [{"task": "bar_chart", "fp16_all": 1.0, "count": 3, "nf4_vision_only": 1.0, "nf4_llm_only": 1.0, "nf4_all": 1.0}, {"task": "korean_doc", "fp16_all": 1.0, "count": 3, "nf4_vision_only": 1.0, "nf4_llm_only": 1.0, "nf4_all": 1.0}, {"task": "ocr_receipt", "fp16_all": 1.0, "count": 3, "nf4_vision_only": 1.0, "nf4_llm_only": 1.0, "nf4_all": 1.0}, {"task": "table_lookup", "fp16_all": 1.0, "count": 3, "nf4_vision_only": 1.0, "nf4_llm_only": 1.0, "nf4_all": 1.0}]}};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const COLORS = { fp16_all: "#0f766e", nf4_vision_only: "#d97706", nf4_llm_only: "#2563eb", nf4_all: "#dc2626" };
+function drawCondBars(id, fn, fmt) {
+  const svg = document.getElementById(id);
+  const rows = (VLM.summary && VLM.summary.conditions) || [];
+  const W = 520, H = 230, pL = 130, pR = 64, pT = 18, pB = 18;
+  const maxV = Math.max(0.001, ...rows.map(fn)) * 1.15;
+  const bh = Math.max(20, (H - pT - pB) / Math.max(1, rows.length) - 10);
+  let out = "";
+  rows.forEach((r, i) => {
+    const y = pT + i * (bh + 12);
+    const v = fn(r);
+    const w = Math.max(2, (v / maxV) * (W - pL - pR));
+    out += `<text x="${pL-8}" y="${y+bh/2+4}" text-anchor="end" font-size="12" font-family="monospace" fill="#334155">${esc(r.condition)}</text>`;
+    out += `<rect x="${pL}" y="${y}" width="${W-pL-pR}" height="${bh}" rx="4" fill="#eef2f6"/>`;
+    out += `<rect x="${pL}" y="${y}" width="${w.toFixed(1)}" height="${bh}" rx="4" fill="${COLORS[r.condition]||'#475569'}"/>`;
+    out += `<text x="${pL+w+6}" y="${y+bh/2+4}" font-size="12" fill="#0f172a">${fmt(v)}</text>`;
+  });
+  svg.innerHTML = out;
+}
+drawCondBars("kl-svg", r => r.mean_kl, v => v.toFixed(4));
+drawCondBars("vram-svg", r => r.vram_mb, v => v.toFixed(0) + " MB");
+document.getElementById("cond-body").innerHTML = ((VLM.summary && VLM.summary.conditions) || []).map(r =>
+  `<tr><td class="mono">${esc(r.condition)}</td><td>${r.mean_kl.toFixed(4)}</td><td>${(r.top1_flip_rate*100).toFixed(2)}%</td><td>${(r.accuracy*100).toFixed(1)}% (${r.passed}/${r.total})</td><td>${r.vram_mb.toFixed(1)}</td><td>${r.vision_quantized_layers}/${r.vision_fp16_layers}</td><td>${r.llm_quantized_layers}/${r.llm_fp16_layers}</td></tr>`
+).join("");
+const fmtPct = v => v == null ? "-" : (v * 100).toFixed(1) + "%";
+document.getElementById("task-body").innerHTML = ((VLM.summary && VLM.summary.by_task) || []).map(r =>
+  `<tr><td class="mono">${esc(r.task)}</td><td>${r.count ?? "-"}</td><td>${fmtPct(r.fp16_all)}</td><td>${fmtPct(r.nf4_vision_only)}</td><td>${fmtPct(r.nf4_llm_only)}</td><td>${fmtPct(r.nf4_all)}</td></tr>`
+).join("");
+</script>
+</body>
+</html>
