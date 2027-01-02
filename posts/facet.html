@@ -168,7 +168,7 @@ diff(head(norm(h_last)), ref): 27.2109375 # 이중 RMSNorm 버그!</code></pre>
         <li><strong>무설치 브라우저 Playground:</strong> 외부 서버나 데이터 업로드 없이 브라우저 안에서 <code>.jsonl</code> 두 개를 드래그앤드롭해 KL/JS/부트스트랩 95% CI/<code>&lt;think&gt;</code> 분리/CI 게이트 시뮬레이터/3열 X-ray/Logit-Lens를 바로 확인할 수 있습니다. 이번 <code>v2.0.1</code>부터는 실제 GPU 프리셋(<code>Qwen2.5-3B kv_int4</code>, <code>Qwen3-1.7B &lt;think&gt;</code>, <code>EXAONE-2.4B</code>)도 드롭다운으로 바로 전환됩니다.</li>
       </ul>
       <pre><code># 60초 만에 끝내는 원커맨드 감사 + 무설치 Playground 생성
-pip install facet-llm==3.1.0
+pip install facet-llm==3.2.0
 facet audit --baseline sample_fp16 --candidate int4=sample_int4 --max-mean-kl 0.15 --out-dir out/audit
 facet playground --out playground.html</code></pre>
 
@@ -178,7 +178,7 @@ facet playground --out playground.html</code></pre>
         <li><strong><code>EXAONE</code>의 <code>llama.cpp</code> KV 양자화 제약:</strong> <code>EXAONE-3.5-2.4B</code>는 <code>head_dim=80</code>이라 블록 크기 32를 요구하는 <code>llama.cpp</code> <code>-ctk q8_0/q4_0</code>에서 거부됩니다. 네이티브 KV 양자화 실측은 <code>Qwen2.5-3B</code>(<code>head_dim=128</code>)로 검증했습니다.</li>
         <li><strong>teacher-forcing vs autoregressive 속도 주의:</strong> 비교 리포트의 raw <code>tok/s</code>는 병렬 forward와 자기회귀 디코딩을 섞어 측정되므로 속도 향상 지표로 인용하지 않습니다.</li>
       </ul>
-      <h2 id="f6">6. v2.1 – v3.1 확장: Tool · Speculative · MoE · VLM · 리더보드 · 리팩토링</h2>
+      <h2 id="f6">6. v2.1 – v3.2 확장: Tool · Speculative · MoE · VLM · 리더보드 · 라이브 Linux vLLM</h2>
       <ul>
         <li><strong>Agent Tool-Calling (<code>v2.1.0</code>, <code>tool_v1</code> 30q):</strong> <code>NF4</code>에서 tool-name보다 argument KL이 <strong>2.8×~40.3×</strong> 높았습니다. <code>Qwen2.5-3B kv_int4</code>는 76.7%→<strong>0.0%</strong>(<code>invalid_json</code> 1→27)로 붕괴했고, <code>KIVI+Sink</code>가 0회 회귀로 복구했습니다.</li>
         <li><strong>Speculative Decoding (<code>v2.2.0</code>, <code>facet spec-check</code>):</strong> <code>Qwen2.5-3B kv_int4</code> 자기-투기 디코딩은 <strong>0.61×</strong>(오히려 느림, <code>α=18.37%</code>)였으나 <code>KIVI+Sink</code>는 <strong>2.58×</strong>(<code>α=96.13%</code>)로 반전했습니다. <a href="../demos/facet-spec.html" target="_blank" rel="noopener">EXAONE 2.4B→7.8B 데모</a> (<code>α=90.75%</code>, 1.91×).</li>
@@ -186,6 +186,7 @@ facet playground --out playground.html</code></pre>
         <li><strong>Multimodal VLM Split (<code>v2.4.0</code>, <code>facet vlm-audit</code>):</strong> <code>Qwen2.5-VL-3B-Instruct</code> 4종 요인실험에서 <strong>LLM 디코더가 KL의 91.0%</strong>(<code>0.0091</code>), Vision이 <strong>9.0%</strong>(<code>0.0009</code>)를 차지했습니다. <code>nf4_all</code>은 VRAM을 <strong>7,161→2,467 MB(-65.5%)</strong>로 줄이면서 합성 4개 과제 <strong>12/12</strong>를 유지했습니다. <a href="../demos/facet-vlm.html" target="_blank" rel="noopener">VLM 데모</a></li>
         <li><strong>커뮤니티 안전성 리더보드 &amp; Kaggle T4×2 (<code>v3.0.0</code>):</strong> 6개 모델 패밀리·17건 실측 데이터를 담은 <a href="../demos/facet-leaderboard.html" target="_blank" rel="noopener">정적 리더보드</a>, PR 자동 검증·재빌드 워크플로우, 그리고 14B 모델까지 무료로 돌리는 <code>notebooks/facet_kaggle_14b.ipynb</code>를 함께 공개했습니다.</li>
         <li><strong>공통 헬퍼 리팩토링 &amp; <code>TorchAO</code> 교차검증 (<code>v3.1.0</code>):</strong> 지연 import GPU/HTML 헬퍼(<code>_hf_utils.py</code>, <code>_html.py</code>) 통합, <code>torch_dtype</code>/<code>min_pixels</code> deprecation 경고 0개, 테스트 4파일 분할(<code>51/51 OK</code>) 및 <code>ruff</code> CI 게이트 추가(리팩토링 중 누락된 <code>_free_gpu</code> 버그 즉시 검출). <code>GraniteMoe</code>에서 <code>torchao_int8</code>(<strong>2.62%</strong> Top-1 플립, <code>0.0042</code> KL)이 BitsAndBytes <code>int8</code>(2.93%, <code>0.0044</code>)을 소폭 상회하면서도, <code>transformers 5.27.1</code>의 fused 3D 전문가 스킵 함정을 동일하게 재확인했습니다.</li>
+        <li><strong>라이브 Linux <code>vLLM</code> 스윕 (<code>v3.2.0</code>, Docker WSL2 GPU <code>sm_89</code>):</strong> 자체 정합성 검증으로 <code>vLLM</code> chat template 누락, 한글 UTF-8 분할 바이트 토큰 시프트(<code>return_token_ids: True</code>로 해결), 그리고 <strong><code>divergence.py:_to_dist()</code>가 중복 <code>""</code>/<code>\ufffd</code> top-1 확률(<code>0.99997</code>)을 5순위(<code>4.48e-8</code>)로 덮어쓰던 버그</strong>(KL <code>1.1593→0.0010</code>, p95 <code>0.0001</code>)를 모두 잡아냈습니다. <code>Qwen2.5-3B-Instruct</code>(<code>ko_v2</code> 60q): 네이티브 <strong><code>FP8</code></strong>(<code>0.0532</code> KL, Max <code>2.47</code>, VRAM <code>-44.3%</code>, KV 풀 <code>2.6×</code>)는 매우 안정적이었지만, <strong><code>FP8+KV_FP8</code></strong>는 KL이 <strong><code>6.6×</code> 폭증(<code>0.3519</code>)</strong>하며 <code>refusal</code> 100→70%·<code>grammar</code> 30→10%로 하락해 4비트 <strong><code>AWQ</code></strong>(<code>0.2887</code> KL, <code>-66.3%</code> VRAM, <code>159,744</code> KV 토큰)보다도 나빴습니다. <a href="../demos/facet-vllm-matrix.html" target="_blank" rel="noopener">vLLM 매트릭스 데모</a></li>
       </ul>
       <p>처음엔 단순히 “한국어 LLM을 4비트로 줄였을 때 어디서 틀릴까?”라는 호기심으로 시작한 작은 스크립트였는데, 직접 데이터를 뜯다 보니 <strong>평균 점수의 함정, KV-cache 붕괴, 아키텍처별 병목 반전, <code>&lt;think&gt;</code> 비대칭, 그리고 이중 RMSNorm 버그</strong>까지 예상보다 훨씬 많은 걸 배웠습니다. 앞으로 새 모델을 양자화할 때도 감이 아니라 확률 분포로 먼저 확인하는 습관으로 남겨두려 합니다.</p>
     </article>
