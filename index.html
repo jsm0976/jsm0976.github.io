@@ -243,9 +243,9 @@
           <div class="project-top">
             <div>
               <h3 class="project-title">facet — <span data-ko="한국어 LLM 양자화 붕괴 분석기 &amp; X-ray" data-en="Korean LLM Quantization Collapse X-ray">한국어 LLM 양자화 붕괴 분석기 &amp; X-ray</span></h3>
-              <p class="project-subtitle" data-ko="단독 오픈소스 (MIT) · RTX 4070 SUPER 12GB 실측 (6개 모델 패밀리) · 50개 테스트 &amp; PyPI/Marketplace" data-en="Solo OSS (MIT) · Measured on RTX 4070 SUPER 12GB (6 model families) · 50 tests &amp; PyPI/Marketplace">단독 오픈소스 (MIT) · RTX 4070 SUPER 12GB 실측 (6개 모델 패밀리) · 50개 테스트 &amp; PyPI/Marketplace</p>
+              <p class="project-subtitle" data-ko="단독 오픈소스 (MIT) · RTX 4070 SUPER 12GB 실측 (6개 모델 패밀리) · 51개 테스트 · ruff CI &amp; PyPI/Marketplace" data-en="Solo OSS (MIT) · Measured on RTX 4070 SUPER 12GB (6 model families) · 51 tests · ruff CI &amp; PyPI/Marketplace">단독 오픈소스 (MIT) · RTX 4070 SUPER 12GB 실측 (6개 모델 패밀리) · 51개 테스트 · ruff CI &amp; PyPI/Marketplace</p>
             </div>
-            <span class="project-status">v3.0.0 · 2027.01</span>
+            <span class="project-status">v3.1.0 · 2027.01</span>
           </div>
 
           <div class="arch-line" aria-label="facet workflow">
@@ -255,20 +255,20 @@
           <div class="project-flagship-grid">
             <div>
               <ul class="bullet-list">
-                <li data-ko="제로 의존성 코어 + 11개 내장 스위트(ko_v1/v2, ko_longctx, en_v2, code_v1): 저장된 token_id 기반 teacher-forcing으로 평균 정확도가 숨기는 붕괴(EXAONE NF4 CI11 KL 13.97)를 포착." data-en="Zero-dep stdlib core + 11 bundled suites (ko_v1/v2, ko_longctx, en_v2, code_v1): exact token_id teacher forcing exposes hidden collapse (EXAONE NF4 CI11 KL 13.97).">
-                  제로 의존성 코어 + 11개 내장 스위트(ko_v1/v2, ko_longctx, en_v2, code_v1): 저장된 token_id 기반 teacher-forcing으로 평균 정확도가 숨기는 붕괴(EXAONE NF4 CI11 KL 13.97)를 포착.
+                <li data-ko="제로 의존성 stdlib 코어 + 12개 내장 스위트(ko_v1/v2, ko_longctx, en_v2, code_v1, tool_v1): 저장된 token_id 기반 teacher-forcing으로 평균 정확도가 숨기는 붕괴(EXAONE NF4 CI11 KL 13.97)를 포착." data-en="Zero-dep stdlib core + 12 bundled suites (ko_v1/v2, ko_longctx, en_v2, code_v1, tool_v1): exact token_id teacher forcing exposes hidden collapse (EXAONE NF4 CI11 KL 13.97).">
+                  제로 의존성 stdlib 코어 + 12개 내장 스위트(ko_v1/v2, ko_longctx, en_v2, code_v1, tool_v1): 저장된 token_id 기반 teacher-forcing으로 평균 정확도가 숨기는 붕괴(EXAONE NF4 CI11 KL 13.97)를 포착.
                 </li>
-                <li data-ko="KV-cache INT4 붕괴 실증 &amp; KIVI+Sink 복구: Qwen2.5-3B(15.86→0.0020 KL), Qwen3-1.7B(12.64→0.0415 KL, -99.67%), 네이티브 llama.cpp kv_q4_0(3.35 KL, 38.9% Acc) 확인." data-en="KV-cache INT4 collapse &amp; KIVI+Sink recovery: Qwen2.5-3B (15.86→0.0020 KL), Qwen3-1.7B (12.64→0.0415 KL, -99.67%), and native llama.cpp kv_q4_0 (3.35 KL, 38.9% Acc).">
-                  KV-cache INT4 붕괴 실증 &amp; KIVI+Sink 복구: Qwen2.5-3B(15.86→0.0020 KL), Qwen3-1.7B(12.64→0.0415 KL, -99.67%), 네이티브 llama.cpp kv_q4_0(3.35 KL, 38.9% Acc) 확인.
+                <li data-ko="KV-cache INT4 붕괴 실증 &amp; KIVI+Sink 복구: Qwen2.5-3B(15.86→0.0020 KL), Qwen3-1.7B(12.64→0.0415 KL), tool_v1(76.7%→0.0%→76.7%), 네이티브 llama.cpp kv_q4_0(3.35 KL, 38.9% Acc) 확인." data-en="KV-cache INT4 collapse &amp; KIVI+Sink recovery: Qwen2.5-3B (15.86→0.0020 KL), Qwen3-1.7B (12.64→0.0415 KL), tool_v1 (76.7%→0.0%→76.7%), and native llama.cpp kv_q4_0 (3.35 KL, 38.9% Acc).">
+                  KV-cache INT4 붕괴 실증 &amp; KIVI+Sink 복구: Qwen2.5-3B(15.86→0.0020 KL), Qwen3-1.7B(12.64→0.0415 KL), tool_v1(76.7%→0.0%→76.7%), 네이티브 llama.cpp kv_q4_0(3.35 KL, 38.9% Acc) 확인.
                 </li>
-                <li data-ko="추론 &lt;think&gt; 비대칭(Qwen3-1.7B 43×~157×) &amp; 토큰 단위 Logit-Lens 레이어 귀속(Qwen2.5-3B kv_int4 L0.0/35 vs EXAONE-2.4B L19.5/29, 이중 RMSNorm 버그 자체 검출)." data-en="&lt;think&gt; asymmetry (Qwen3-1.7B 43×–157×) &amp; token-level Logit-Lens layer attribution (Qwen2.5-3B kv_int4 L0.0/35 vs EXAONE-2.4B L19.5/29; caught double-RMSNorm bug).">
-                  추론 &lt;think&gt; 비대칭(Qwen3-1.7B 43×~157×) &amp; 토큰 단위 Logit-Lens 레이어 귀속(Qwen2.5-3B kv_int4 L0.0/35 vs EXAONE-2.4B L19.5/29, 이중 RMSNorm 버그 자체 검출).
+                <li data-ko="도메인 붕괴 분해: &lt;think&gt; 43×~157×, Logit-Lens 이중 RMSNorm 버그 해결, Speculative 0.61×→2.58×, MoE GraniteMoe(11.97%→18.97%, transformers 5.x BnB·TorchAO fused 전문가 스킵 교차 확인), VLM Qwen2.5-VL-3B(LLM 91.0% vs Vision 9.0%, -65.5% VRAM)." data-en="Domain collapse probes: &lt;think&gt; 43×–157×, double-RMSNorm Logit-Lens fix, Speculative 0.61×→2.58×, MoE GraniteMoe (11.97%→18.97%, transformers 5.x BnB &amp; TorchAO fused-expert skip), and VLM Qwen2.5-VL-3B (LLM 91.0% vs. Vision 9.0%, -65.5% VRAM).">
+                  도메인 붕괴 분해: &lt;think&gt; 43×~157×, Logit-Lens 이중 RMSNorm 버그 해결, Speculative 0.61×→2.58×, MoE GraniteMoe(11.97%→18.97%, transformers 5.x BnB·TorchAO fused 전문가 스킵 교차 확인), VLM Qwen2.5-VL-3B(LLM 91.0% vs Vision 9.0%, -65.5% VRAM).
                 </li>
-                <li data-ko="무설치 브라우저 Playground(실측 GPU 프리셋 3종 + 합성 6q, 100% 로컬 처리), GitHub Marketplace 액션(@v2), PyPI Trusted Publishing 배포 완료." data-en="Zero-install client-side Browser Playground (3 real GPU presets + bundled sample), GitHub Marketplace Action (@v2), and PyPI Trusted Publishing.">
-                  무설치 브라우저 Playground(실측 GPU 프리셋 3종 + 합성 6q, 100% 로컬 처리), GitHub Marketplace 액션(@v2), PyPI Trusted Publishing 배포 완료.
+                <li data-ko="무설치 브라우저 Playground, 17건 안전성 리더보드(자동 재빌드 CI), Kaggle T4×2 14B 노트북, PyPI(facet-llm 3.1.0), GitHub Marketplace 액션(@v3) 배포 완료." data-en="Zero-install Browser Playground, 17-entry Safety Leaderboard (auto-rebuild CI), Kaggle T4×2 14B notebook, PyPI (facet-llm 3.1.0), and GitHub Marketplace Action (@v3).">
+                  무설치 브라우저 Playground, 17건 안전성 리더보드(자동 재빌드 CI), Kaggle T4×2 14B 노트북, PyPI(facet-llm 3.1.0), GitHub Marketplace 액션(@v3) 배포 완료.
                 </li>
               </ul>
-              <p class="meta-line">Python 3.11+ (stdlib core) · PyTorch · Transformers 5.x · llama.cpp · PyPI · GitHub Actions · MIT</p>
+              <p class="meta-line">Python 3.11+ (stdlib core) · PyTorch · Transformers 5.x · bitsandbytes · TorchAO · llama.cpp · ruff · PyPI · GitHub Actions · MIT</p>
               <div class="project-links">
                 <a href="posts/facet.html" data-ko="제작·실측기 읽기" data-en="Read Write-up">제작·실측기 읽기</a>
                 <a href="demos/facet-leaderboard.html" target="_blank" rel="noopener" data-ko="안전성 리더보드" data-en="Safety Leaderboard">안전성 리더보드</a>
@@ -432,13 +432,13 @@
 
         <div class="line-list">
           <a class="line-row" href="posts/facet.html">
-            <div class="row-date">2026.12</div>
+            <div class="row-date">2027.01</div>
             <div>
               <h3 class="row-title" data-ko="평균 점수는 괜찮은데 왜 실전에서 망가질까 — 한국어 LLM 양자화 X-ray facet 제작·실측기" data-en="Why Flat Benchmarks Hide Collapse: Building facet, a Token-Level LLM Quantization X-ray">
                 평균 점수는 괜찮은데 왜 실전에서 망가질까 — 한국어 LLM 양자화 X-ray facet 제작·실측기
               </h3>
-              <p class="row-meta" data-ko="4개 모델 패밀리 실측: KV-cache INT4 붕괴와 KIVI 복구, Qwen3 &lt;think&gt; 157× 비대칭, Logit-Lens 이중 RMSNorm 버그 해결, 무설치 브라우저 Playground." data-en="4 model families measured: KV-cache INT4 collapse &amp; KIVI recovery, Qwen3 &lt;think&gt; 157× asymmetry, double-RMSNorm Logit-Lens fix, and zero-install browser playground.">
-                4개 모델 패밀리 실측: KV-cache INT4 붕괴와 KIVI 복구, Qwen3 &lt;think&gt; 157× 비대칭, Logit-Lens 이중 RMSNorm 버그 해결, 무설치 브라우저 Playground.
+              <p class="row-meta" data-ko="6개 모델 패밀리 실측 (v3.1): KV-cache INT4/KIVI, Qwen3 &lt;think&gt; 157×, Logit-Lens 이중 RMSNorm, Tool·Spec·MoE(BnB/TorchAO)·VLM 분해, 안전성 리더보드." data-en="6 model families measured (v3.1): KV-cache INT4/KIVI, Qwen3 &lt;think&gt; 157×, double-RMSNorm fix, Tool/Spec/MoE (BnB &amp; TorchAO)/VLM split, and safety leaderboard.">
+                6개 모델 패밀리 실측 (v3.1): KV-cache INT4/KIVI, Qwen3 &lt;think&gt; 157×, Logit-Lens 이중 RMSNorm, Tool·Spec·MoE(BnB/TorchAO)·VLM 분해, 안전성 리더보드.
               </p>
             </div>
             <span class="row-tag accent" data-ko="읽기" data-en="Read">읽기</span>
@@ -526,11 +526,18 @@
             <h3 data-ko="기술 스택" data-en="Technical Stack">기술 스택</h3>
             <div class="cv-item">
               <div class="cv-item-title">AI / LLM &amp; Evaluation</div>
-              <div class="cv-item-sub">PyTorch, Transformers, bitsandbytes, scikit-learn, Upstage Solar Pro4 / Embedding 2 / Document Parse, 2-gram BM25 · RRF, KL/JS Quantization Analysis</div>
+              <div class="cv-item-sub">PyTorch, Transformers, bitsandbytes, TorchAO, llama.cpp, scikit-learn, Upstage Solar Pro4 / Embedding 2 / Document Parse, 2-gram BM25 · RRF, MoE / VLM Quantization, KL/JS Analysis</div>
             </div>
             <div class="cv-item">
               <div class="cv-item-title">Engineering &amp; Data</div>
-              <div class="cv-item-sub">Python, FastAPI, Kotlin / Android, C# (Unity 6.3 LTS), SQL / SQLite / Supabase, NetworkX, SAS, OMOP-CDM (FeederNet / ATLAS), FHIR, PyPI, GitHub Actions</div>
+              <div class="cv-item-sub">Python, FastAPI, Kotlin / Android, C# (Unity 6.3 LTS), SQL / SQLite / Supabase, NetworkX, SAS, OMOP-CDM (FeederNet / ATLAS), FHIR, ruff, PyPI, GitHub Actions</div>
+            </div>
+            <div class="cv-item">
+              <div class="cv-item-title" data-ko="오픈소스 배포" data-en="Open-Source Releases">오픈소스 배포</div>
+              <div class="cv-item-sub">
+                <a href="https://pypi.org/project/facet-llm/" target="_blank" rel="noopener">facet-llm v3.1.0</a> (PyPI · Marketplace @v3, 6 families, 51 tests) ·
+                <a href="https://pypi.org/project/rubric-rag/" target="_blank" rel="noopener">rubric-rag v0.4.0</a> (PyPI, zero-dep RAG eval)
+              </div>
             </div>
             <div class="cv-item">
               <div class="cv-item-title">Contact</div>
